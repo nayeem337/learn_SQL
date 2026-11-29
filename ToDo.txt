@@ -1,0 +1,31 @@
+# DATABASE INDEXING (ডেটাবেস ইনডেক্সিং)
+
+**ডেটাবেস ইনডেক্সিং কী?**
+
+Database Indexing হলো এমন একটি পদ্ধতি, যার মাধ্যমে Database Table থেকে দ্রুত নির্দিষ্ট Data খুঁজে বের করা যায়। ফলে প্রতিটি Row আলাদাভাবে Search করার প্রয়োজন কমে যায়।
+
+**প্রধান উদ্দেশ্য:**
+- দ্রুত Data খুঁজে বের করা।
+- Query Performance বৃদ্ধি করা।
+- Full Table Scan কমানো।
+
+### কোথায় Indexing ব্যবহার করা হয়?
+
+**১. WHERE Clause**
+- SELECT + WHERE
+- UPDATE + WHERE
+- DELETE + WHERE
+
+**২. অন্যান্য SQL Operations**
+- JOIN
+- ORDER BY
+- GROUP BY
+
+### গুরুত্বপূর্ণ বিষয়:
+- Index Data Search দ্রুত করতে সাহায্য করে।
+- JOIN এবং Sorting-এর Performance উন্নত করতে পারে।
+- Index তৈরি করতে অতিরিক্ত Storage প্রয়োজন হয়।
+- INSERT, UPDATE ও DELETE-এর সময় Index Maintain করতে হয়, তাই এগুলো কিছুটা ধীর হতে পারে।
+- PostgreSQL নিজেই সিদ্ধান্ত নেয় কখন Index ব্যবহার করবে এবং কখন Sequential Scan করবে।
+
+**মনে রাখবে:** Indexing মূলত Database থেকে Data দ্রুত খুঁজে বের করার জন্য ব্যবহার করা হয়। তবে প্রতিটি Query-তে Index ব্যবহার হবে এমন নয়। 
