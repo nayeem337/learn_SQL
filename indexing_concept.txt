@@ -32,6 +32,8 @@ Database Indexing হলো এমন একটি পদ্ধতি, যার
 
 
 
+
+
 # DATABASE INDEXING FOR MULTI-TENANT SAAS APPLICATION
 
 ## 01. What is Multi-Tenant SaaS?
@@ -267,3 +269,108 @@ Multi-Tenant SaaS Application-এ Indexing গুরুত্বপূর্ণ,
 বিশেষ করে tenant_id-এর সঙ্গে status, email, product_id, customer_id এবং created_at-এর মতো Column মিলিয়ে Query Pattern অনুযায়ী Composite Index তৈরি করলে Database Query Performance উন্নত হতে পারে।
 
 তবে প্রয়োজন ছাড়া Index তৈরি করা উচিত নয়।
+
+
+
+
+
+
+# POSTGRESQL INDEX TYPES (ইনডেক্সের প্রকারভেদ)
+
+PostgreSQL-এ ৬ ধরনের প্রধান Index Method রয়েছে। প্রতিটি Index আলাদা ধরনের Data Search ও Query Performance Optimization-এর জন্য ব্যবহৃত হয়।
+
+## 01. B-Tree Index (Balanced Tree)   ---> shob theke beshi use hoy!
+
+সবচেয়ে বেশি ব্যবহৃত এবং PostgreSQL-এর Default Index।
+
+**ব্যবহার:**
+- Equality Search (=)
+- Range Search (<, >, <=, >=)
+- BETWEEN এবং IN
+- ORDER BY এবং Sorting
+
+উদাহরণ:
+CREATE INDEX idx_users_email
+ON users (email);
+
+## 02. Hash Index
+
+মূলত Equality Comparison (=) দিয়ে Data Search করার জন্য ব্যবহৃত হয়।
+
+**ব্যবহার:**
+- Exact Value Matching
+- Equality Search
+
+উদাহরণ:
+CREATE INDEX idx_users_email
+ON users USING HASH (email);
+
+## 03. GiST Index (Generalized Search Tree)
+
+বিশেষ ধরনের Data Search এবং Complex Query-এর জন্য ব্যবহৃত হয়।
+
+**ব্যবহার:**
+- Geometric Data
+- Spatial Search
+- Range Data
+- Nearest Neighbor Search
+
+উদাহরণ:
+CREATE INDEX idx_places_location
+ON places USING GIST (location);
+
+## 04. SP-GiST Index (Space-Partitioned GiST)
+
+বিভিন্ন ধরনের Non-Balanced Tree Data Structure ব্যবহার করে Data Search করতে সাহায্য করে।
+
+**ব্যবহার:**
+- Spatial Data
+- Geometric Search
+- Point Data
+- Quadtree এবং Radix Tree Based Search
+
+উদাহরণ:
+CREATE INDEX idx_places_location
+ON places USING SPGIST (location);
+
+## 05. GIN Index (Generalized Inverted Index)
+
+একটি Column-এর মধ্যে একাধিক Value বা Component থাকলে সেগুলো Search করার জন্য ব্যবহৃত হয়।
+
+**ব্যবহার:**
+- Array Data Search
+- JSONB Data Search
+- Full-Text Search
+- Multiple Component Value Search
+
+উদাহরণ:
+CREATE INDEX idx_products_tags
+ON products USING GIN (tags);
+
+## 06. BRIN Index (Block Range Index)
+
+বড় Table-এর Physical Data Block অনুযায়ী Summary সংরক্ষণ করে। বিশেষ করে যখন Column-এর Data Order এবং Physical Row Order-এর মধ্যে ভালো Correlation থাকে।
+
+**ব্যবহার:**
+- Very Large Tables
+- Time-Series Data
+- Date-Based Data Search
+- Sequentially Stored Data
+
+উদাহরণ:
+CREATE INDEX idx_orders_created
+ON orders USING BRIN (created_at);
+
+---
+
+## IMPORTANT NOTES
+
+1. B-Tree হলো PostgreSQL-এর Default Index Method।
+2. Hash Index শুধু Equality Comparison (=) Support করে।
+3. GiST এবং SP-GiST বিশেষ ধরনের Search-এর জন্য ব্যবহৃত হয়।
+4. GIN Array, JSONB এবং Full-Text Search-এর জন্য গুরুত্বপূর্ণ।
+5. BRIN বড় Table-এর জন্য কার্যকর, যখন Data-এর Physical Order-এর সঙ্গে Column Value-এর ভালো Correlation থাকে।
+6. প্রয়োজন অনুযায়ী সঠিক Index নির্বাচন করতে হয়।
+
+**REMEMBER:**
+প্রতিটি Index-এর উদ্দেশ্য এক নয়। Query Pattern এবং Data Type অনুযায়ী উপযুক্ত Index নির্বাচন করতে হয়।
