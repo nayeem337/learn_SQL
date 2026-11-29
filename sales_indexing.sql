@@ -58,3 +58,29 @@ CREATE INDEX indx_customers_mobile ON customers(mobile);
 
 
 
+/*
+=========================================================
+TABLE: products
+INDEXING PURPOSE:
+=========================================================
+
+1. User-wise Products Optimization:
+   - user_id দিয়ে নির্দিষ্ট User-এর Products খুঁজতে Index।
+
+2. Product Lookup Optimization:
+   - name দিয়ে নির্দিষ্ট Product খুঁজতে Index।
+   - category_id দিয়ে নির্দিষ্ট Category-এর Products খুঁজতে Index।
+*/
+
+
+
+CREATE INDEX indx_products_user_id ON products(user_id);
+
+
+CREATE INDEX indx_products_name ON products(name);
+
+
+CREATE INDEX indx_products_category_id ON products(category_id);
+
+
+
