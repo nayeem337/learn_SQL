@@ -29,3 +29,32 @@ INDEXING PURPOSE:
 */
 
 CREATE INDEX indx_categories_user_id ON categories(user_id);
+
+
+
+
+
+/*
+=========================================================
+TABLE: customers
+INDEXING PURPOSE:
+=========================================================
+
+1. User-wise Customers Optimization:
+   - user_id দিয়ে নির্দিষ্ট User-এর Customers খুঁজতে Index।
+
+2. Customer Lookup Optimization:
+   - email দিয়ে নির্দিষ্ট Customer খুঁজতে Index।
+   - mobile দিয়ে নির্দিষ্ট Customer খুঁজতে Index।
+*/
+
+CREATE INDEX indx_customers_user_id ON customers(user_id);
+
+CREATE INDEX indx_customers_email ON customers(email);
+
+CREATE INDEX indx_customers_mobile ON customers(mobile);
+
+
+
+
+
