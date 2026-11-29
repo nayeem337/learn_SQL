@@ -25,7 +25,7 @@ CREATE INDEX idnx_users_email ON users(email);
 -- CREATE INDEX index_name ON table_name (column1, column2);
 
 -- EXAMPLE:
-CREATE INDEX idnx_products_user_category ON products(user_id, category_id);
+CREATE INDEX idnx_products_user_categories ON products(user_id, categories_id);
 
 
 -- =========================================================
