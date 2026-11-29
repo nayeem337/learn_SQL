@@ -29,3 +29,241 @@ Database Indexing হলো এমন একটি পদ্ধতি, যার
 - PostgreSQL নিজেই সিদ্ধান্ত নেয় কখন Index ব্যবহার করবে এবং কখন Sequential Scan করবে।
 
 **মনে রাখবে:** Indexing মূলত Database থেকে Data দ্রুত খুঁজে বের করার জন্য ব্যবহার করা হয়। তবে প্রতিটি Query-তে Index ব্যবহার হবে এমন নয়। 
+
+
+
+# DATABASE INDEXING FOR MULTI-TENANT SAAS APPLICATION
+
+## 01. What is Multi-Tenant SaaS?
+
+Multi-Tenant SaaS হলো এমন একটি Application Architecture, যেখানে একাধিক Company বা Customer একই Application ব্যবহার করে, কিন্তু প্রত্যেকের Data আলাদাভাবে সংরক্ষিত ও নিয়ন্ত্রিত থাকে।
+
+প্রত্যেক Company-কে Tenant বলা হয়।
+
+উদাহরণ:
+- Tenant A = Company A
+- Tenant B = Company B
+- Tenant C = Company C
+
+Shared Database ও Shared Schema Architecture-এ একই Table-এ বিভিন্ন Tenant-এর Data থাকতে পারে। সাধারণত প্রতিটি Tenant-এর Data আলাদা করতে tenant_id ব্যবহার করা হয়।
+
+## 02. Why is Indexing Important in Multi-Tenant SaaS?
+
+Multi-Tenant Application-এ একই Table-এ হাজার বা লক্ষাধিক Record থাকতে পারে।
+
+প্রতিটি Tenant যখন নিজের Data Search, Filter, Update বা Delete করে, তখন Database-কে নির্দিষ্ট Tenant-এর Record খুঁজে বের করতে হয়।
+
+Indexing ব্যবহার করলে উপযুক্ত Query-তে প্রয়োজনীয় Record দ্রুত খুঁজে পাওয়া যায়।
+
+প্রধান কারণ:
+- Faster Data Searching
+- Better Query Performance
+- Faster Tenant-Based Filtering
+- Improved JOIN Performance
+- Improved Sorting Performance
+- Better Database Query Optimization
+
+## 03. WHERE Clause Based Indexing
+
+যেসব Query-তে tenant_id দিয়ে Data Filter করা হয়, সেসব ক্ষেত্রে tenant_id-এর উপর Index গুরুত্বপূর্ণ।
+
+Example:
+
+SELECT * FROM orders
+WHERE tenant_id = 101;
+
+Index:
+
+CREATE INDEX idx_orders_tenant
+ON orders (tenant_id);
+
+এটি নির্দিষ্ট Tenant-এর Orders খুঁজতে সাহায্য করে।
+
+## 04. Composite Index
+
+একাধিক Column একসঙ্গে নিয়ে যে Index তৈরি করা হয়, তাকে Composite Index বলে।
+
+Multi-Tenant SaaS Application-এ এটি অত্যন্ত গুরুত্বপূর্ণ।
+
+Example:
+
+SELECT * FROM orders
+WHERE tenant_id = 101
+AND status = 'pending';
+
+Index:
+
+CREATE INDEX idx_orders_tenant_status
+ON orders (tenant_id, status);
+
+এখানে tenant_id এবং status একসঙ্গে Search করার জন্য Index তৈরি করা হয়েছে।
+
+মনে রাখবে:
+Composite B-Tree Index-এ Column Order গুরুত্বপূর্ণ। সাধারণত প্রথম Column বা Leftmost Column দিয়ে Search করলে Index সবচেয়ে কার্যকর হয়।
+
+## 05. Indexing with ORDER BY
+
+Example:
+
+SELECT * FROM orders
+WHERE tenant_id = 101
+ORDER BY created_at DESC;
+
+Index:
+
+CREATE INDEX idx_orders_tenant_created
+ON orders (tenant_id, created_at DESC);
+
+এটি Tenant-Based Filtering এবং Sorting-এর Performance উন্নত করতে সাহায্য করতে পারে।
+
+## 06. Indexing with JOIN
+
+Example:
+
+SELECT orders.id, customers.name
+FROM orders
+JOIN customers
+ON orders.customer_id = customers.id
+WHERE orders.tenant_id = 101;
+
+Index:
+
+CREATE INDEX idx_orders_tenant_customer
+ON orders (tenant_id, customer_id);
+
+JOIN-এর Column এবং Query Pattern অনুযায়ী উপযুক্ত Index তৈরি করতে হয়।
+
+## 07. Indexing with UPDATE and DELETE
+
+UPDATE Example:
+
+UPDATE orders
+SET status = 'completed'
+WHERE tenant_id = 101
+AND id = 500;
+
+DELETE Example:
+
+DELETE FROM orders
+WHERE tenant_id = 101
+AND id = 500;
+
+Index:
+
+CREATE INDEX idx_orders_tenant_id
+ON orders (tenant_id, id);
+
+এটি নির্দিষ্ট Tenant-এর Record খুঁজে পেতে সাহায্য করে।
+
+## 08. Unique Composite Index
+
+একই Tenant-এর মধ্যে Email Duplicate হওয়া বন্ধ করতে Unique Composite Index ব্যবহার করা যায়।
+
+CREATE UNIQUE INDEX idx_users_tenant_email
+ON users (tenant_id, email);
+
+ফলে একই Tenant-এর মধ্যে Duplicate Email তৈরি হবে না। অন্য Tenant একই Email ব্যবহার করতে পারবে।
+
+## 09. Partial Index
+
+Table-এর নির্দিষ্ট কিছু Record-এর জন্য Index তৈরি করাকে Partial Index বলে।
+
+Example:
+
+CREATE INDEX idx_pending_orders
+ON orders (tenant_id, created_at)
+WHERE status = 'pending';
+
+এটি শুধু Pending Orders-এর জন্য Index তৈরি করে।
+
+## 10. Important SaaS Tables for Indexing
+
+কোনো SaaS Application-এ Query Pattern অনুযায়ী নিচের Column-গুলোতে Index প্রয়োজন হতে পারে:
+
+Users:
+- tenant_id
+- tenant_id + email
+
+Products:
+- tenant_id
+- tenant_id + category_id
+
+Orders:
+- tenant_id
+- tenant_id + status
+- tenant_id + created_at
+
+Customers:
+- tenant_id
+- tenant_id + phone
+
+Payments:
+- tenant_id
+- tenant_id + payment_status
+
+Inventory:
+- tenant_id
+- tenant_id + product_id
+
+Transactions:
+- tenant_id
+- tenant_id + created_at
+
+## 11. Indexing vs Tenant Isolation
+
+Indexing:
+Data দ্রুত খুঁজে পেতে সাহায্য করে।
+
+Tenant Isolation:
+এক Tenant-এর Data অন্য Tenant থেকে আলাদা ও সুরক্ষিত রাখে।
+
+Row Level Security (RLS):
+PostgreSQL-এর Database-Level Security Feature, যা নির্দিষ্ট শর্ত অনুযায়ী কোন Row Access করা যাবে তা নিয়ন্ত্রণ করে।
+
+মনে রাখবে:
+শুধু Index তৈরি করলে Tenant Data Secure হয় না। Proper Authorization এবং Tenant Isolation নিশ্চিত করতে হবে।
+
+## 12. Advantages of Indexing
+
+- Faster Data Retrieval
+- Improved Query Performance
+- Faster Filtering and Searching
+- Better JOIN Performance
+- Improved Sorting Performance
+
+## 13. Disadvantages of Indexing
+
+- Additional Database Storage
+- Slower INSERT Operations in some cases
+- Additional UPDATE Overhead
+- Additional DELETE Overhead
+- Too Many Indexes Can Reduce Overall Performance
+
+## 14. Query Performance Analysis
+
+EXPLAIN ANALYZE ব্যবহার করে Query-এর Execution Plan এবং Actual Execution Time পরীক্ষা করা যায়।
+
+Example:
+
+EXPLAIN ANALYZE
+SELECT *
+FROM orders
+WHERE tenant_id = 101
+AND status = 'pending';
+
+Important Terms:
+
+- Sequential Scan: Table-এর Rows Scan করে।
+- Index Scan: Index ব্যবহার করে Record খুঁজে।
+- Bitmap Index Scan: Index ব্যবহার করে Matching Rows-এর Location সংগ্রহ করে।
+
+মনে রাখবে:
+প্রতিটি Query-তে Index ব্যবহার হবে না। PostgreSQL Query Planner নিজেই সবচেয়ে উপযুক্ত Execution Plan নির্বাচন করে।
+
+## FINAL NOTE
+
+Multi-Tenant SaaS Application-এ Indexing গুরুত্বপূর্ণ, কারণ একই Database Table-এ অনেক Tenant-এর Data থাকতে পারে।
+
+বিশেষ করে tenant_id-এর সঙ্গে status, email, product_id, customer_id এবং created_at-এর মতো Column মিলিয়ে Query Pattern অনুযায়ী Composite Index তৈরি করলে Database Query Performance উন্নত হতে পারে।
+
+তবে প্রয়োজন ছাড়া Index তৈরি করা উচিত নয়।
