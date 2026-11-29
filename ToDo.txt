@@ -28,4 +28,4 @@ Database Indexing হলো এমন একটি পদ্ধতি, যার
 - INSERT, UPDATE ও DELETE-এর সময় Index Maintain করতে হয়, তাই এগুলো কিছুটা ধীর হতে পারে।
 - PostgreSQL নিজেই সিদ্ধান্ত নেয় কখন Index ব্যবহার করবে এবং কখন Sequential Scan করবে।
 
-**মনে রাখবে:** Indexing মূলত Database থেকে Data দ্রুত খুঁজে বের করার জন্য ব্যবহার করা হয়। তবে প্রতিটি Query-তে Index ব্যবহার হবে এমন নয়।
+**মনে রাখবে:** Indexing মূলত Database থেকে Data দ্রুত খুঁজে বের করার জন্য ব্যবহার করা হয়। তবে প্রতিটি Query-তে Index ব্যবহার হবে এমন নয়। 
