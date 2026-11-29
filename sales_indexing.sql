@@ -109,3 +109,29 @@ CREATE INDEX indx_invoices_customer_id ON invoices(customer_id);
 
 
 
+
+/*
+=========================================================
+TABLE: invoice_products
+INDEXING PURPOSE:
+=========================================================
+
+1. User-wise Invoice Products Optimization:
+   - user_id দিয়ে নির্দিষ্ট User-এর Invoice Products খুঁজতে Index।
+
+2. Invoice Products Lookup Optimization:
+   - invoice_id দিয়ে নির্দিষ্ট Invoice-এর Products খুঁজতে Index।
+   - product_id দিয়ে নির্দিষ্ট Product কোন কোন Invoice-এ রয়েছে,
+     তা খুঁজতে Index।
+*/
+
+
+
+CREATE INDEX indx_invoice_products_user_id ON invoice_products(user_id);
+
+CREATE INDEX indx_invoice_products_invoice_id ON invoice_products(invoice_id);
+
+CREATE INDEX indx_invoice_products_product_id ON invoice_products(product_id);
+
+
+
