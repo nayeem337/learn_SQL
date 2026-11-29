@@ -1,26 +1,31 @@
 /*
-users
+=========================================================
+TABLE: users
+INDEXING PURPOSE:
+=========================================================
 
-Login OPtimize ----> email
-     Profile Data OPtimize ----> email.id---> Primary Key(Auto Index)
+1. Login Optimization:
+   - email দিয়ে User খোঁজার Query দ্রুত করার জন্য Index।
 
+2. Profile Data Optimization:
+   - id হলো PRIMARY KEY, তাই এটি Auto Index দ্বারা Indexed।
+   - id ব্যবহার করে নির্দিষ্ট User-এর Profile Data খোঁজা যায়।
 */
-
 
 CREATE INDEX indx_users_email ON users(email);
 
 
-
 /*
-categories
+=========================================================
+TABLE: categories
+INDEXING PURPOSE:
+=========================================================
 
-Login OPtimize ----> email
-     User wise categories OPtimize ----> user_id
+1. User-wise Categories Optimization:
+   - user_id দিয়ে নির্দিষ্ট User-এর Categories খোঁজার Query
+     দ্রুত করার জন্য Index।
 
+   - WHERE user_id = ? Query-তে এই Index ব্যবহার হতে পারে।
 */
 
 CREATE INDEX indx_categories_user_id ON categories(user_id);
-
-
-
-
