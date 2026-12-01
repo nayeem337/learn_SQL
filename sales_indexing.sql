@@ -393,60 +393,257 @@ IMPORTANT NOTES:
 DATABASE NORMALIZATION LEVELS (NORMAL FORMS)
 =========================================================
 
-1. FIRST NORMAL FORM (1NF):
-   - প্রতিটি Column-এ Atomic (Single) Value থাকতে হবে।
-   - একই Column-এ Multiple বা Repeating Values রাখা যাবে না।
+DEFINITION:
+- Database Normalization হলো একটি Database Design Process,
+  যেখানে Data-কে একাধিক Related Tables-এ Logicalভাবে
+  সাজানো হয়, যাতে Data Redundancy কমে এবং
+  Data Consistency ও Integrity বজায় থাকে।
 
-2. SECOND NORMAL FORM (2NF):
-   - Table অবশ্যই 1NF পূরণ করবে।
-   - কোনো Non-Key Column যেন Composite Primary Key-এর
-     শুধুমাত্র একটি অংশের ওপর নির্ভরশীল না হয়।
-   - Partial Dependency দূর করতে হবে।
+MAIN OBJECTIVES:
+---------------------------------------------------------
 
-3. THIRD NORMAL FORM (3NF):
-   - Table অবশ্যই 2NF পূরণ করবে।
-   - Non-Key Column অন্য কোনো Non-Key Column-এর ওপর
-     নির্ভরশীল হওয়া যাবে না।
-   - Transitive Dependency দূর করতে হবে।
+1. Reduce Data Redundancy:
+   - একই Data বারবার Store করা কমানো।
+
+2. Maintain Data Consistency:
+   - Data-এর মধ্যে Consistency বজায় রাখা।
+
+3. Prevent Data Anomalies:
+   - INSERT, UPDATE এবং DELETE Operations-এর সময়
+     অনাকাঙ্ক্ষিত সমস্যা প্রতিরোধ করা।
+
+4. Improve Data Organization:
+   - Data-কে Logical এবং Structuredভাবে সাজানো।
+
+=========================================================
+IMPORTANT NORMALIZATION CONCEPTS
+=========================================================
+
+1. FUNCTIONAL DEPENDENCY:
+   - একটি Attribute অন্য Attribute-এর Value নির্ধারণ করলে
+     তাকে Functional Dependency বলে।
+   - Example: customer_id -> customer_name
+
+2. COMPOSITE KEY:
+   - একাধিক Column মিলে একটি Key তৈরি করলে
+     তাকে Composite Key বলে।
+
+3. PARTIAL DEPENDENCY:
+   - Composite Key-এর সম্পূর্ণ অংশের পরিবর্তে
+     শুধুমাত্র একটি অংশের ওপর Non-Key Attribute
+     নির্ভরশীল হলে তাকে Partial Dependency বলে।
+
+4. TRANSITIVE DEPENDENCY:
+   - একটি Non-Key Attribute অন্য একটি Non-Key Attribute-এর
+     ওপর নির্ভরশীল হলে তাকে Transitive Dependency বলে।
+
+5. MULTIVALUED DEPENDENCY:
+   - একটি Attribute-এর বিপরীতে একাধিক Independent Value
+     থাকলে তাকে Multivalued Dependency বলে।
+
+=========================================================
+1. FIRST NORMAL FORM (1NF)
+=========================================================
+
+MAIN RULE: ATOMIC VALUES
+
+REQUIREMENTS:
+- প্রতিটি Column-এ Atomic (Single) Value থাকতে হবে।
+- একটি Cell-এ Multiple Independent Values রাখা যাবে না।
+- Repeating Groups বা Repeating Columns থাকা যাবে না।
+- প্রতিটি Row-কে Identify করার জন্য উপযুক্ত Key থাকতে হবে।
+
+PURPOSE:
+- Repeating Groups দূর করা।
+- Data-কে Structured Table Format-এ রাখা।
+
+EXAMPLE:
+- একটি Cell-এ একাধিক Phone Number না রেখে
+  প্রতিটি Phone Number আলাদা Row-তে রাখা।
+
+=========================================================
+2. SECOND NORMAL FORM (2NF)
+=========================================================
+
+MAIN RULE: NO PARTIAL DEPENDENCY
+
+REQUIREMENTS:
+- Table অবশ্যই 1NF পূরণ করবে।
+- প্রতিটি Non-Key Attribute সম্পূর্ণ Candidate Key-এর
+  ওপর Functionally Dependent হতে হবে।
+- Composite Key-এর শুধুমাত্র একটি অংশের ওপর
+  Non-Key Attribute নির্ভরশীল হতে পারবে না।
+- Partial Dependency দূর করতে হবে।
+
+PURPOSE:
+- Composite Key-এর ওপর সম্পূর্ণ Dependency নিশ্চিত করা।
+- অপ্রয়োজনীয় Data Duplication কমানো।
+
+EXAMPLE:
+- order_id এবং product_id মিলে Composite Primary Key।
+- কিন্তু product_name শুধুমাত্র product_id-এর ওপর
+  নির্ভরশীল।
+- তাই Product Information আলাদা products Table-এ রাখা।
+
+IMPORTANT:
+- Single-Column Candidate Key থাকলে Partial Dependency
+  হওয়ার সুযোগ থাকে না।
+
+=========================================================
+3. THIRD NORMAL FORM (3NF)
+=========================================================
+
+MAIN RULE: NO TRANSITIVE DEPENDENCY
+
+REQUIREMENTS:
+- Table অবশ্যই 2NF পূরণ করবে।
+- Non-Key Attribute-এর মধ্যে Transitive Dependency
+  দূর করতে হবে।
+- সাধারণভাবে Non-Key Attribute সরাসরি Key-এর ওপর
+  নির্ভরশীল থাকবে।
+
+PURPOSE:
+- Non-Key Attribute-এর মধ্যে অপ্রয়োজনীয় Dependency
+  এবং Data Redundancy কমানো।
+
+EXAMPLE:
+- customer_id -> city_id
+- city_id -> city_name
+
+- এখানে city_name, customer_id-এর মাধ্যমে
+  city_id-এর ওপর নির্ভরশীল।
+- তাই City Information আলাদা cities Table-এ রাখা।
 
 =========================================================
 ADVANCED NORMALIZATION LEVELS
 =========================================================
 
-4. BOYCE-CODD NORMAL FORM (BCNF):
-   - এটি 3NF-এর তুলনায় আরও Strict Normalization Level।
-   - প্রতিটি Non-Trivial Functional Dependency-এর
-     Determinant অবশ্যই Super Key হতে হবে।
-   - বিশেষ ধরনের Functional Dependency সমস্যা সমাধানে
-     ব্যবহার করা হয়।
+4. BOYCE-CODD NORMAL FORM (BCNF)
+---------------------------------------------------------
 
-5. FOURTH NORMAL FORM (4NF):
-   - Table অবশ্যই BCNF পূরণ করবে।
-   - Independent Multivalued Dependency দূর করতে হবে।
-   - একই Table-এ একাধিক Independent Multi-Valued
-     Information থাকলে সেগুলো আলাদা Table-এ ভাগ করতে হয়।
+MAIN RULE: EVERY DETERMINANT MUST BE A SUPERKEY
+
+REQUIREMENTS:
+- Table অবশ্যই 3NF পূরণ করবে।
+- প্রতিটি Non-Trivial Functional Dependency-এর
+  Determinant অবশ্যই Superkey হতে হবে।
+
+PURPOSE:
+- 3NF-এর পরেও থেকে যাওয়া কিছু বিশেষ Functional
+  Dependency-জনিত Redundancy দূর করা।
+
+IMPORTANT:
+- BCNF হলো 3NF-এর তুলনায় আরও Strict Normal Form।
+- প্রতিটি BCNF Table অবশ্যই 3NF পূরণ করবে।
+- কিন্তু প্রতিটি 3NF Table অবশ্যই BCNF পূরণ করবে না।
+
+5. FOURTH NORMAL FORM (4NF)
+---------------------------------------------------------
+
+MAIN RULE: NO INDEPENDENT MULTIVALUED DEPENDENCY
+
+REQUIREMENTS:
+- Table অবশ্যই BCNF পূরণ করবে।
+- Independent Multivalued Dependency দূর করতে হবে।
+- একই Table-এ একাধিক Independent Multi-Valued
+  Information অপ্রয়োজনীয়ভাবে রাখা যাবে না।
+
+PURPOSE:
+- Independent Multivalued Dependency-এর কারণে
+  তৈরি হওয়া Data Redundancy দূর করা।
+
+EXAMPLE:
+- একজন Student-এর একাধিক Skills এবং Hobbies রয়েছে।
+- Skills এবং Hobbies Independent হলে
+  আলাদা Tables-এ Store করা।
 
 =========================================================
 PRACTICAL DATABASE DESIGN NOTES
 =========================================================
 
-- 1NF, 2NF এবং 3NF হলো সাধারণ Database Design-এর
-  গুরুত্বপূর্ণ Normalization Levels।
+1. 1NF, 2NF এবং 3NF হলো সাধারণ Relational Database
+   Design-এর গুরুত্বপূর্ণ Normalization Levels।
 
-- Production Database Design-এ সাধারণত 3NF একটি
-  Practical Starting Target হিসেবে ব্যবহৃত হয়।
+2. Production Database Design-এ 3NF একটি প্রচলিত
+   Practical Design Target হিসেবে ব্যবহৃত হয়।
 
-- BCNF প্রয়োজন অনুযায়ী আরও Strict Data Dependency
-  সমস্যা সমাধানে ব্যবহার করা হয়।
+3. BCNF প্রয়োজন অনুযায়ী আরও Strict Functional
+   Dependency সমস্যা সমাধানে ব্যবহার করা হয়।
 
-- 4NF এবং এর পরবর্তী Normalization Levels সাধারণত
-  Specialized Database Design-এর ক্ষেত্রে বিবেচনা করা হয়।
+4. 4NF Independent Multivalued Dependency-এর
+   সমস্যা সমাধানে ব্যবহার করা হয়।
 
-- সর্বোচ্চ Normalization Level অর্জন করাই মূল লক্ষ্য নয়;
-  Data Integrity, Consistency এবং Application-এর
-  Query Performance-এর মধ্যে Balance বজায় রাখা জরুরি।
+5. Normalization করার সময় Lossless Decomposition
+   এবং Dependency Preservation বিবেচনা করতে হবে।
+
+6. অতিরিক্ত Normalization-এর কারণে JOIN-এর সংখ্যা
+   এবং Query Complexity বাড়তে পারে।
+
+7. Application Requirements এবং Query Performance
+   বিবেচনা করে Database Design করতে হবে।
+
+8. প্রয়োজন অনুযায়ী Performance Optimization-এর জন্য
+   Controlled Denormalization করা যেতে পারে।
 
 =========================================================
-*/  
+NORMALIZATION QUICK REVISION
+=========================================================
 
+1NF  -> Atomic Values
+2NF  -> No Partial Dependency
+3NF  -> No Transitive Dependency
+BCNF -> Every Determinant Must Be a Superkey
+4NF  -> No Independent Multivalued Dependency
+
+=========================================================
+IMPORTANT REMINDER
+=========================================================
+
+- Higher Normal Form মানেই সবসময় Better Performance নয়।
+- প্রতিটি Table-এর Functional Dependency বুঝে
+  Normalization করতে হবে।
+- Data Integrity, Consistency এবং Query Performance-এর
+  মধ্যে Balance বজায় রাখাই ভালো Database Design-এর লক্ষ্য।
+
+=========================================================
+*/
+
+
+
+
+/*
++=========================================================+
+|           DATABASE NORMALIZATION LEVELS                 |
++=========================================================+
+|                                                         |
+|  NORMAL FORM       MAIN RULE                            |
+|  -----------------------------------------------------  |
+|  1NF               Atomic (Single) Values               |
+|  2NF               No Partial Dependency                |
+|  3NF               No Transitive Dependency             |
+|  BCNF              Every Determinant Must Be a Superkey |
+|  4NF               No Independent Multivalued           |
+|                    Dependency                           |
+|                                                         |
++=========================================================+
+|                   QUICK UNDERSTANDING                   |
++=========================================================+
+|                                                         |
+|  1NF  ->  One Value Per Cell                            |
+|  2NF  ->  Depend on the Whole Key                       |
+|  3NF  ->  Depend on the Key, Not Non-Key Columns        |
+|  BCNF ->  Every Determinant Must Be a Superkey          |
+|  4NF  ->  Separate Independent Multi-Valued Data        |
+|                                                         |
++=========================================================+
+|                    MAIN OBJECTIVE                       |
++=========================================================+
+|                                                         |
+|  - Reduce Data Redundancy                               |
+|  - Maintain Data Consistency                            |
+|  - Prevent Insert, Update & Delete Anomalies            |
+|  - Improve Database Structure & Data Integrity         |
+|                                                         |
++=========================================================+
+*/
 
