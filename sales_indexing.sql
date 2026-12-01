@@ -642,7 +642,7 @@ IMPORTANT REMINDER
 |  - Reduce Data Redundancy                               |
 |  - Maintain Data Consistency                            |
 |  - Prevent Insert, Update & Delete Anomalies            |
-|  - Improve Database Structure & Data Integrity         |
+|  - Improve Database Structure & Data Integrity          |
 |                                                         |
 +=========================================================+
 */
