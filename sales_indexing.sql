@@ -292,3 +292,91 @@ ON products(user_id, category_id);
 */
 
 CREATE INDEX indx_products_user_id_category_id ON products(user_id, category_id);
+
+
+
+
+/*
+=========================================================
+DATABASE NORMALIZATION
+=========================================================
+
+DEFINITION:
+- Database Normalization হলো Database Design Process,
+  যেখানে Data-কে একাধিক Related Table-এ Logicalভাবে
+  সাজানো হয়, যাতে Data Redundancy কমে এবং
+  Data Consistency বজায় থাকে।
+
+MAIN PURPOSES:
+---------------------------------------------------------
+
+1. Reduce Data Redundancy:
+   - একই Data বারবার Store করা কমানো।
+
+2. Maintain Data Consistency:
+   - Data-এর মধ্যে Consistency বজায় রাখা।
+
+3. Avoid Data Anomalies:
+   - INSERT, UPDATE এবং DELETE Operations-এর সময়
+     অনাকাঙ্ক্ষিত সমস্যা এড়ানো।
+
+4. Establish Relationships:
+   - Primary Key এবং Foreign Key ব্যবহার করে
+     Table-এর মধ্যে Relationship তৈরি করা।
+
+5. Improve Data Organization:
+   - Data-কে Logical এবং Structuredভাবে Store করা।
+
+=========================================================
+DATA MODELING APPROACHES
+=========================================================
+
+1. NORMALIZED DATA MODEL (SQL):
+---------------------------------------------------------
+
+- Relational Database-এ সাধারণত Normalized Data Model
+  ব্যবহার করা হয়।
+
+- Data আলাদা Related Tables-এ Store করা হয়।
+
+- Primary Key এবং Foreign Key দিয়ে Relationship
+  Maintain করা হয়।
+
+- JOIN ব্যবহার করে একাধিক Table-এর Data Retrieve করা যায়।
+
+- Example: PostgreSQL, MySQL.
+
+
+2. EMBEDDED DATA MODEL (NoSQL):
+---------------------------------------------------------
+
+- Document Database-এ Related Data একই Document-এর
+  মধ্যে Nested বা Embedded আকারে Store করা যায়।
+
+- Related Data একসঙ্গে Retrieve করা সহজ হয়।
+
+- অনেক ক্ষেত্রে Multiple Query বা JOIN-এর প্রয়োজন
+  কমানো যায়।
+
+- Data Duplication হতে পারে, তাই Update-এর সময়
+  Data Consistency বিবেচনা করতে হয়।
+
+- Example: MongoDB.
+
+
+=========================================================
+IMPORTANT NOTES:
+=========================================================
+
+- Normalization Data Redundancy কমাতে সাহায্য করে।
+- Data Consistency এবং Integrity বজায় রাখতে সাহায্য করে।
+- Primary Key ও Foreign Key গুরুত্বপূর্ণ ভূমিকা রাখে।
+- Normalized Model-এ JOIN-এর প্রয়োজন হতে পারে।
+- Embedded Model Read Performance উন্নত করতে পারে।
+- Embedded Data Model-এ Data Duplication হতে পারে।
+- Database Design করার সময় Application-এর
+  Data Access Pattern বিবেচনা করতে হবে।
+
+=========================================================
+
+
