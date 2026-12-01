@@ -188,3 +188,107 @@ IMPORTANT NOTE:
 
 =========================================================
 */
+
+
+
+
+
+
+/*
+=========================================================
+COMPOSITE INDEX (MULTICOLUMN INDEX)
+=========================================================
+*/
+
+
+/*
+=========================================================
+COMPOSITE INDEX (MULTICOLUMN INDEX)
+=========================================================
+
+DEFINITION:
+- যখন একটি Index-এর মধ্যে একাধিক Column একসঙ্গে রাখা হয়,
+  তখন তাকে Composite Index বা Multicolumn Index বলে।
+
+WHEN TO USE COMPOSITE INDEX:
+---------------------------------------------------------
+
+1. Multiple Column Filtering:
+   - যখন Frequently একই Query-তে একাধিক Column দিয়ে
+     Data Filter করা হয়।
+   - যেমন: user_id এবং category_id একসঙ্গে ব্যবহার করা।
+
+2. User-wise Category Filtering:
+   - নির্দিষ্ট User-এর নির্দিষ্ট Category-এর Products
+     দ্রুত খুঁজে বের করার জন্য।
+
+3. Frequently Used Queries:
+   - যখন Application-এ একই Multiple Column Filtering
+     Query বারবার Execute হয়।
+
+COLUMN ORDER IMPORTANCE:
+---------------------------------------------------------
+
+1. Leftmost Column:
+   - Composite Index-এর প্রথম Column সবচেয়ে গুরুত্বপূর্ণ।
+   - B-tree Index সাধারণত Leftmost Column দিয়ে
+     Search করলে সবচেয়ে কার্যকরভাবে কাজ করে।
+
+2. Column Sequence:
+   - Query Pattern অনুযায়ী Column-এর Order নির্ধারণ
+     করতে হবে।
+   - প্রথমে কোন Column দিয়ে Filter বেশি হয়,
+     সেটি বিবেচনা করতে হবে।
+
+3. Index Usage:
+   - (user_id, category_id) Index ব্যবহার করে
+     user_id দিয়ে Search করা যায়।
+   - user_id এবং category_id একসঙ্গে Search করাও যায়।
+   - শুধু category_id দিয়ে Search করলে সাধারণত
+     এই Index কম কার্যকর হয়।
+
+WHEN NOT TO USE COMPOSITE INDEX:
+---------------------------------------------------------
+
+1. Rarely Used Combination:
+   - একাধিক Column একসঙ্গে Filter করার প্রয়োজন
+     খুব কম হলে অপ্রয়োজনীয় Composite Index এড়িয়ে চলবে।
+
+2. Separate Column Searches:
+   - প্রতিটি Column আলাদাভাবে Search করার প্রয়োজন
+     বেশি হলে Index Strategy আলাদাভাবে বিবেচনা করবে।
+
+3. Small Tables:
+   - ছোট Table-এর ক্ষেত্রে Sequential Scan
+     অনেক সময় বেশি Efficient হতে পারে।
+
+4. Unnecessary Duplicate Indexes:
+   - একই Query Purpose-এর জন্য অতিরিক্ত
+     Single বা Composite Index তৈরি করবে না।
+
+5. Write Performance:
+   - অতিরিক্ত Index INSERT, UPDATE এবং DELETE
+     Operations-এর Performance কমাতে পারে।
+
+IMPORTANT NOTES:
+---------------------------------------------------------
+
+- Composite Index মানে একাধিক Column-এর জন্য একটি Index।
+- Column Order খুব গুরুত্বপূর্ণ।
+- Query Pattern অনুযায়ী Index তৈরি করতে হবে।
+- সব Multiple Column Query-এর জন্য Composite Index
+  প্রয়োজন হয় না।
+- EXPLAIN ANALYZE দিয়ে Query Performance যাচাই করতে হবে।
+- প্রয়োজনের অতিরিক্ত Composite Index তৈরি করা উচিত নয়।
+
+=========================================================
+EXAMPLE:
+=========================================================
+
+CREATE INDEX indx_products_user_id_category_id
+ON products(user_id, category_id);
+
+=========================================================
+*/
+
+CREATE INDEX indx_products_user_id_category_id ON products(user_id, category_id);
