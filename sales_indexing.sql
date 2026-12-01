@@ -380,3 +380,73 @@ IMPORTANT NOTES:
 =========================================================
 
 
+
+=========================================================================================================
+
+
+=========================================================================================================
+
+
+
+/*
+=========================================================
+DATABASE NORMALIZATION LEVELS (NORMAL FORMS)
+=========================================================
+
+1. FIRST NORMAL FORM (1NF):
+   - প্রতিটি Column-এ Atomic (Single) Value থাকতে হবে।
+   - একই Column-এ Multiple বা Repeating Values রাখা যাবে না।
+
+2. SECOND NORMAL FORM (2NF):
+   - Table অবশ্যই 1NF পূরণ করবে।
+   - কোনো Non-Key Column যেন Composite Primary Key-এর
+     শুধুমাত্র একটি অংশের ওপর নির্ভরশীল না হয়।
+   - Partial Dependency দূর করতে হবে।
+
+3. THIRD NORMAL FORM (3NF):
+   - Table অবশ্যই 2NF পূরণ করবে।
+   - Non-Key Column অন্য কোনো Non-Key Column-এর ওপর
+     নির্ভরশীল হওয়া যাবে না।
+   - Transitive Dependency দূর করতে হবে।
+
+=========================================================
+ADVANCED NORMALIZATION LEVELS
+=========================================================
+
+4. BOYCE-CODD NORMAL FORM (BCNF):
+   - এটি 3NF-এর তুলনায় আরও Strict Normalization Level।
+   - প্রতিটি Non-Trivial Functional Dependency-এর
+     Determinant অবশ্যই Super Key হতে হবে।
+   - বিশেষ ধরনের Functional Dependency সমস্যা সমাধানে
+     ব্যবহার করা হয়।
+
+5. FOURTH NORMAL FORM (4NF):
+   - Table অবশ্যই BCNF পূরণ করবে।
+   - Independent Multivalued Dependency দূর করতে হবে।
+   - একই Table-এ একাধিক Independent Multi-Valued
+     Information থাকলে সেগুলো আলাদা Table-এ ভাগ করতে হয়।
+
+=========================================================
+PRACTICAL DATABASE DESIGN NOTES
+=========================================================
+
+- 1NF, 2NF এবং 3NF হলো সাধারণ Database Design-এর
+  গুরুত্বপূর্ণ Normalization Levels।
+
+- Production Database Design-এ সাধারণত 3NF একটি
+  Practical Starting Target হিসেবে ব্যবহৃত হয়।
+
+- BCNF প্রয়োজন অনুযায়ী আরও Strict Data Dependency
+  সমস্যা সমাধানে ব্যবহার করা হয়।
+
+- 4NF এবং এর পরবর্তী Normalization Levels সাধারণত
+  Specialized Database Design-এর ক্ষেত্রে বিবেচনা করা হয়।
+
+- সর্বোচ্চ Normalization Level অর্জন করাই মূল লক্ষ্য নয়;
+  Data Integrity, Consistency এবং Application-এর
+  Query Performance-এর মধ্যে Balance বজায় রাখা জরুরি।
+
+=========================================================
+*/  
+
+
