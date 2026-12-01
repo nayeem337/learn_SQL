@@ -135,3 +135,56 @@ CREATE INDEX indx_invoice_products_product_id ON invoice_products(product_id);
 
 
 
+
+
+
+
+/*
+=========================================================
+WHEN NOT TO CREATE AN INDEX
+(INDEXING PRECAUTIONS)
+=========================================================
+
+1. Small Tables:
+   - ছোট Table-এ সাধারণত Index প্রয়োজন হয় না।
+   - Sequential Scan অনেক সময় বেশি Efficient হতে পারে।
+
+2. Frequently Updated Columns:
+   - যেসব Column-এ বারবার INSERT, UPDATE, DELETE হয়,
+     সেগুলোতে অপ্রয়োজনীয় Index তৈরি করা উচিত নয়।
+   - কারণ Index Maintain করতে অতিরিক্ত কাজ করতে হয়।
+
+3. Low Cardinality Columns:
+   - যেসব Column-এ অল্প কিছু Unique Value থাকে,
+     যেমন: gender, status, is_active।
+   - এসব Column-এ Single Column Index সবসময় কার্যকর নয়।
+
+4. Unused Columns:
+   - যেসব Column সাধারণত WHERE, JOIN, ORDER BY
+     বা প্রয়োজনীয় Query-তে ব্যবহার হয় না,
+     সেগুলোতে Index তৈরি করা উচিত নয়।
+
+5. Too Many Indexes:
+   - একই Table-এ প্রয়োজনের অতিরিক্ত Index তৈরি করা উচিত নয়।
+   - এতে Storage খরচ বাড়ে এবং Write Performance কমতে পারে।
+
+6. Duplicate Indexes:
+   - একই Column বা একই Purpose-এর জন্য
+     অপ্রয়োজনীয় Duplicate Index তৈরি করা উচিত নয়।
+
+7. Before Query Analysis:
+   - শুধু অনুমানের ভিত্তিতে Index তৈরি করা উচিত নয়।
+   - EXPLAIN ANALYZE দিয়ে Query Performance পরীক্ষা করে
+     প্রয়োজন অনুযায়ী Index তৈরি করতে হবে।
+
+=========================================================
+IMPORTANT NOTE:
+=========================================================
+
+- Index মূলত SELECT Query দ্রুত করতে সাহায্য করে।
+- অতিরিক্ত Index INSERT, UPDATE, DELETE ধীর করতে পারে।
+- প্রতিটি Index-এর নির্দিষ্ট Query Optimization Purpose থাকা উচিত।
+- Index তৈরি করার পর Query Performance যাচাই করতে হবে।
+
+=========================================================
+*/
