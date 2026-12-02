@@ -13,3 +13,41 @@ SELECT * FROM products WHERE id = 30;
 -- [টিপস]: রিয়েল প্রজেক্টে (*) না দিয়ে এভাবে নির্দিষ্ট কলাম লিখলে কুয়েরি অনেক ফাস্ট কাজ করে।
 
 SELECT name, price, unit FROM products WHERE id = 30;
+
+
+
+
+
+
+-- ============================================================================
+-- *** Topic: Understanding Query Alias (কলাম ও টেবিলের সাময়িক ডাকনাম দেওয়া) ***
+-- ============================================================================
+-- Alias মানে হলো আউটপুট সুন্দর দেখানো বা বড় নাম ছোট করার জন্য সাময়িক নাম দেওয়া।
+-- এটি মূল টেবিলের আসল কলাম বা টেবিলের নাম পরিবর্তন করে না।
+
+
+-- ১. Column Alias (AS ব্যবহার করে কলামের ডাকনাম দেওয়া):
+-- আউটপুটে name, price, unit-এর বদলে কলামের হেডার দেখাবে n, p, u
+SELECT name AS n, price AS p, unit AS u FROM products;
+
+
+-- ২. Column Alias Without AS (AS না লিখেও স্পেস দিয়ে ডাকনাম দেওয়া যায়):
+-- উপরের কুয়েরি আর এটি হুবহু একই কাজ করবে
+SELECT name n, price p, unit u FROM products;
+
+
+-- ৩. Aggregate Function-এ Alias ছাড়া আউটপুট:
+-- এখানে price কলামটি varchar (text) টাইপের, তাই MAX() বের করতে (::NUMERIC) দিয়ে সংখ্যায় কনভার্ট করা হয়েছে।
+-- Alias না দেওয়ায় আউটপুটে কলামের নাম ডিফল্টভাবে শুধু 'max' দেখাবে।
+SELECT MAX(price::NUMERIC) FROM products;
+
+
+-- ৪. Aggregate Function-এর সাথে Alias (AS highest_price):
+-- 'max'-এর বদলে আউটপুট কলামের নাম অর্থবহ করে 'highest_price' দেখাবে
+SELECT MAX(price::NUMERIC) AS highest_price FROM products;
+
+
+-- ৫. Table Alias (পুরো টেবিলের শর্ট নাম দেওয়া):
+-- এখানে products টেবিলের ডাকনাম 'p' দেওয়া হয়েছে, তাই p.name, p.price লেখা যাচ্ছে।
+-- [কাজে লাগে]: একাধিক টেবিল JOIN করার সময় কোন কলাম কোন টেবিলের তা সহজে বোঝাতে এটি ব্যবহার হয়।
+SELECT p.name, p.price, p.unit FROM products AS p;
