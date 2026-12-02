@@ -51,3 +51,44 @@ SELECT MAX(price::NUMERIC) AS highest_price FROM products;
 -- এখানে products টেবিলের ডাকনাম 'p' দেওয়া হয়েছে, তাই p.name, p.price লেখা যাচ্ছে।
 -- [কাজে লাগে]: একাধিক টেবিল JOIN করার সময় কোন কলাম কোন টেবিলের তা সহজে বোঝাতে এটি ব্যবহার হয়।
 SELECT p.name, p.price, p.unit FROM products AS p;
+
+
+
+
+
+
+-- ============================================================================
+-- *** Topic: SQL Aggregate Functions (MAX, MIN, AVG, SUM) ***
+-- ============================================================================
+-- [গুরুত্বপূর্ণ নোট]: 'products' টেবিলে price কলামটি varchar (text) টাইপের।
+-- টেক্সট হিসেবে রাখলে ভুল রেজাল্ট আসে বা যোগ-গড় কাজ করে না, তাই (price::NUMERIC) 
+-- দিয়ে কলামটিকে সংখ্যায় (Number) কনভার্ট করে হিসাব করা হয়েছে।
+
+
+-- ১. MAX() - সবচেয়ে বেশি দাম (Highest Price) বের করা:
+-- Alias ছাড়া চালালে কলামের নাম ডিফল্টভাবে শুধু 'max' দেখাবে (রেজাল্ট: 900)
+SELECT MAX(price::NUMERIC) FROM products;
+
+-- Alias (AS max_price) দিলে কলামের নাম সুন্দরভাবে 'max_price' দেখাবে
+SELECT MAX(price::NUMERIC) AS max_price FROM products;
+
+
+-- ২. MIN() - সবচেয়ে কম দাম (Lowest Price) বের করা (রেজাল্ট: 2):
+SELECT MIN(price::NUMERIC) AS min_price FROM products;
+
+
+-- ৩. AVG() - সব প্রোডাক্টের গড় দাম (Average Price) বের করা (রেজাল্ট: 108.63...):
+SELECT AVG(price::NUMERIC) AS avg_price FROM products;
+
+
+-- ৪. SUM() - সব প্রোডাক্টের মোট দাম (Total Price) যোগ করা (রেজাল্ট: 3259):
+SELECT SUM(price::NUMERIC) AS sum_price FROM products;
+
+
+-- ৫. Combined Example - চারটি Aggregate Function একসাথে চালানো:
+SELECT
+    MAX(price::NUMERIC) AS max_price,
+    MIN(price::NUMERIC) AS min_price,
+    AVG(price::NUMERIC) AS avg_price,
+    SUM(price::NUMERIC) AS sum_price 
+FROM products;
