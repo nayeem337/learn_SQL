@@ -55,8 +55,6 @@ SELECT p.name, p.price, p.unit FROM products AS p;
 
 
 
-
-
 -- ============================================================================
 -- *** Topic: SQL Aggregate Functions (MAX, MIN, AVG, SUM) ***
 -- ============================================================================
@@ -92,3 +90,53 @@ SELECT
     AVG(price::NUMERIC) AS avg_price,
     SUM(price::NUMERIC) AS sum_price 
 FROM products;
+
+
+
+
+-- ============================================================================
+-- *** Topic: Type Casting / Data Type Conversion (ডেটা টাইপ পরিবর্তন করা) ***
+-- ============================================================================
+-- [কেন লাগে?]: 'products' টেবিলে price কলামটি varchar (text) হিসেবে সেভ আছে।
+-- টেক্সট কলামের ওপর SUM(), AVG() বা গাণিতিক হিসাব কাজ করে না, তাই সাময়িকভাবে 
+-- কলামটির ডেটা টাইপ বদলে সংখ্যা (NUMERIC/DECIMAL) বা অন্য টাইপে নিতে হয়।
+
+
+-- ০. মূল ডেটা দেখা (এখানে price কলামটি এখনো varchar/text টাইপে আছে):
+SELECT name, price FROM products;
+
+
+-- ১. Type Casting Method 1 — Using (::) [PostgreSQL-এর শর্টকাট নিয়ম]:
+-- price কলামের নামের সাথে (::NUMERIC) জুড়ে দিলেই তা সংখ্যায় কনভার্ট হয়ে যাবে।
+SELECT name, price::NUMERIC FROM products;
+
+
+-- ২. Type Casting Method 2 — Using CAST() [Standard SQL — সব ডাটাবেসে কাজ করে]:
+-- ফর্মুলা: CAST(column_name AS target_data_type) -> উপরের কুয়েরি আর এটি হুবহু একই কাজ করে।
+SELECT name, CAST(price AS NUMERIC) FROM products;
+
+
+-- ৩. Type Casting With Aggregate Functions (হিসাব-নিকাশের ভেতরে টাইপ কাস্টিং):
+-- টেক্সট কলামের সরাসরি গড় (AVG) বের করা যায় না, তাই আগে ::NUMERIC দিয়ে সংখ্যা বানিয়ে গড় বের করা হয়েছে।
+SELECT AVG(price::NUMERIC) AS avg_price FROM products;
+
+
+-- ৪. Number Type Conversions (ছোট পূর্ণসংখ্যা ও দশমিক সংখ্যায় রূপান্তর):
+-- SMALLINT: ছোট পূর্ণসংখ্যায় (Integer) কনভার্ট করবে (যেমন: 500)
+SELECT name, price::SMALLINT FROM products;
+
+-- DECIMAL(10,2): মোট ১০ ঘর এবং দশমিকের পর ২ ঘর দেখাবে (যেমন: 500 -> 500.00)
+SELECT name, price::DECIMAL(10,2) FROM products;
+
+
+-- ৫. Convert to Text (সংখ্যা বা অন্য টাইপকে আবার লেখায়/টেক্সটে রূপান্তর):
+-- TEXT বা VARCHAR দিলে কলামটি স্ট্রিং হিসেবে আউটপুট দেবে (CONCAT বা টেক্সট ফাংশন চালানোর জন্য কাজে লাগে)
+SELECT name, price::TEXT FROM products;
+
+SELECT name, price::VARCHAR FROM products;
+
+
+-- ============================================================================
+-- [যেসব ডেটা টাইপে কাস্ট করা যায়]:
+-- SMALLINT, INTEGER, BIGINT, DECIMAL, NUMERIC, TEXT, VARCHAR, DATE, TIME, TIMESTAMP, BOOLEAN, JSON
+-- ============================================================================
