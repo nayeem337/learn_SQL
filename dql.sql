@@ -140,3 +140,84 @@ SELECT name, price::VARCHAR FROM products;
 -- [যেসব ডেটা টাইপে কাস্ট করা যায়]:
 -- SMALLINT, INTEGER, BIGINT, DECIMAL, NUMERIC, TEXT, VARCHAR, DATE, TIME, TIMESTAMP, BOOLEAN, JSON
 -- ============================================================================
+
+
+
+
+
+
+
+-- ============================================================================
+-- *** Topic: Applying Business Logic inside Query ***
+-- ============================================================================
+
+/*
+   কেন SQL কুয়েরির ভেতরে Business Logic লেখা ভালো? (TODO.txt নোট):
+   1. Reduce application-side calculations -> ব্যাকএন্ড কোডে আলাদা হিসাব করার চাপ কমে
+   2. Faster reporting queries -> রিপোর্ট অনেক দ্রুত জেনারেট হয়
+   3. Useful for analytics dashboards -> ড্যাশবোর্ডে সরাসরি ডেটা দেখাতে সুবিধা হয়
+   4. Simplifies backend APIs -> ব্যাকএন্ড API কোড অনেক ছোট ও ক্লিন থাকে
+*/
+
+
+-- ১. Business Logic with Calculations (১৫% ভ্যাট হিসাব করা):
+-- base_price: price কলামটি varchar (text), তাই ::NUMERIC দিয়ে সংখ্যায় কনভার্ট করা হয়েছে
+-- vat_price: মূল দামের ১৫% ভ্যাট কত টাকা তা বের করবে (price * 0.15)
+-- final_price: মূল দাম + ১৫% ভ্যাট সহ সর্বমোট দাম (100% + 15% = 115% বা 1.15 দিয়ে গুণ)
+
+SELECT 
+    name,
+    price::NUMERIC AS base_price,
+    price::NUMERIC * 0.15 AS vat_price,
+    price::NUMERIC * 1.15 AS final_price
+FROM products;
+
+
+-- ২. Boolean Business Logic (কোন প্রোডাক্ট দামি তা true/false দিয়ে চেক করা):
+-- শর্ত (price::NUMERIC > 200): দাম ২০০-এর বেশি হলে 'true' দেখাবে, আর ২০০ বা কম হলে 'false' দেখাবে।
+-- আলাদা CASE না লিখেও সরাসরি শর্ত বসিয়ে এভাবে Boolean (true/false) কলাম বানানো যায়।
+
+SELECT 
+    name,
+    price::NUMERIC AS base_price,
+    price::NUMERIC * 0.15 AS vat_price,
+    price::NUMERIC * 1.15 AS final_price,
+    price::NUMERIC > 200 AS is_expensive
+FROM products;
+
+
+-- ============================================================================
+-- [স্লাইডের বাকি ২টি টপিকের প্র্যাকটিস উদাহরণ — CASE ও Discount Logic]
+-- ============================================================================
+
+-- ৩. Business Logic Using CASE (দাম অনুযায়ী প্রোডাক্টের ক্যাটাগরি ভাগ করা):
+-- ৫০০ বা বেশি হলে 'Premium', ১০০ বা বেশি হলে 'Standard', বাকিগুলো 'Budget' দেখাবে।
+
+SELECT 
+    name,
+    price::NUMERIC AS base_price,
+    CASE 
+        WHEN price::NUMERIC >= 500 THEN 'Premium'
+        WHEN price::NUMERIC >= 100 THEN 'Standard'
+        ELSE 'Budget'
+    END AS price_category
+FROM products;
+
+
+-- ৪. Conditional Discount Logic (শর্ত সাপেক্ষে ডিসকাউন্ট দেওয়া):
+-- নিয়ম: প্রোডাক্টের দাম ৫০০ বা তার বেশি হলে ১০% ডিসকাউন্ট (price * 0.90), নাহলে কোনো ডিসকাউন্ট নেই।
+
+SELECT 
+    name,
+    price::NUMERIC AS base_price,
+    CASE 
+        WHEN price::NUMERIC >= 500 THEN price::NUMERIC * 0.90
+        ELSE price::NUMERIC
+    END AS discounted_price
+FROM products;
+
+
+
+
+
+
