@@ -471,3 +471,51 @@ INNER JOIN customers AS c ON i.customer_id = c.id;
 
 
 
+
+-- ============================================================================
+-- *** Topic: Multi-Table INNER JOIN (৩টি টেবিল একসাথে জোড়া লাগানো) ***
+-- ============================================================================
+
+/*
+   ১. DB Diagram অনুযায়ী ৩ টেবিলের সম্পর্ক (Chain / Bridge):
+      - এখানে 'products' (p) হলো মাঝখানের মূল টেবিল, যার ভেতর বাকি ২টি টেবিলের Foreign Key আছে।
+      - ব্রিজ ১: products.category_id  =  categories.id  (প্রোডাক্টটি কোন ক্যাটাগরির?)
+      - ব্রিজ ২: products.user_id      =  users.id       (প্রোডাক্টটি কোন ইউজার অ্যাড করেছে?)
+
+   ২. কীভাবে কাজ করে? (Step-by-Step):
+      - প্রথমে products (p)-এর সাথে categories (c) জোড়া লাগবে।
+      - এরপর ওই রেজাল্টের সাথে users (u) যুক্ত হয়ে ৩ টেবিলের কমন ম্যাচিং রো একসাথে দেখাবে।
+*/
+
+
+-- ১. ৩ টেবিলের সব কলাম একসাথে দেখা (SELECT *):
+-- [সমস্যা]: ৩টি টেবিলের সব কলাম পাশাপাশি চলে আসে এবং 'id', 'name' কলামগুলো ডুপ্লিকেট দেখায়।
+
+SELECT *
+FROM
+    products AS p
+INNER JOIN
+    categories AS c
+    ON p.category_id = c.id
+INNER JOIN
+    users AS u
+    ON p.user_id = u.id;
+
+
+-- ২. নির্দিষ্ট দরকারি কলাম ও Alias দিয়ে ক্লিন আউটপুট দেখা (Best Practice):
+-- ৩ টেবিল থেকে শুধু দরকারি কলামগুলো বেছে নিয়ে আলাদা Alias দেওয়া হয়েছে।
+-- [আউটপুট প্রিভিউ]: Headphones (p.name) | Electronics (c.name) | Rabbil (u.firstname)
+-- [প্রো-টিপস]: PostgreSQL-এ ডাবল কোট ("") না দিলে Alias অটোমেটিক ছোট হাতের (user_firstname) হয়ে যায়।
+
+SELECT 
+    p.name AS product_name,
+    c.name AS category_name,
+    u.firstname AS user_firstName
+FROM
+    products AS p
+INNER JOIN
+    categories AS c
+    ON p.category_id = c.id
+INNER JOIN
+    users AS u
+    ON p.user_id = u.id;
