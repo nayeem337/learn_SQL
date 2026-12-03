@@ -270,3 +270,78 @@ FROM
 
 
     
+
+
+
+
+
+
+    -- ============================================================================
+-- *** Part 1: Conditional Discount Logic (CASE দিয়ে ডিসকাউন্ট বের করা) ***
+-- ============================================================================
+
+/*
+   [ডিসকাউন্টের নিয়ম (Business Rules)]:
+   - দাম ২০০-এর বেশি হলে (price > 200) -> ১০% ডিসকাউন্ট (price * 0.1)
+   - দাম ১০০-এর বেশি হলে (price > 100) -> ৫% ডিসকাউন্ট (price * 0.05)
+   - অন্যথায় (ELSE)                   -> কোনো ডিসকাউন্ট নেই (0)
+
+   [মনে রাখার জরুরি লজিক]:
+   1. বড় শর্ত (200) আগে দিতে হবে: CASE উপর থেকে নিচে চেক করে। আগে (> 100) দিলে 
+      ৫০০ টাকার প্রোডাক্টও প্রথম শর্তে মিলে গিয়ে ১০%-এর বদলে ভুল করে ৫% ডিসকাউন্ট পেত!
+   2. price::NUMERIC: কলামটি text টাইপের হওয়ায় গুণ/তুলনা করার জন্য সংখ্যায় নেওয়া হয়েছে।
+*/
+
+SELECT
+    name,
+    price::NUMERIC AS base_price,
+    CASE
+        WHEN price::NUMERIC > 200 THEN price::NUMERIC * 0.1
+        WHEN price::NUMERIC > 100 THEN price::NUMERIC * 0.05
+        ELSE 0
+    END AS discount_price
+FROM products;
+
+
+-- ============================================================================
+-- *** Part 2: Subquery (কুয়েরির ভেতরে কুয়েরি লিখে Final Price বের করা) ***
+-- ============================================================================
+
+/*
+   [Subquery কী এবং এখানে কেন লাগল?]:
+   - SQL-এর নিয়ম হলো: একই SELECT ব্লকের ভেতর নতুন বানানো কলামের নাম (যেমন: base_price 
+     বা discount_price) ব্যবহার করে সরাসরি নতুন হিসাব (base_price - discount_price) করা যায় না।
+   - সমাধান: আগের পুরো কুয়েরিটিকে ব্র্যাকেট (...) দিয়ে FROM-এর ভেতরে ঢুকিয়ে দেওয়া হয়েছে। 
+     এতে ভেতরের কুয়েরিটি একটি ভার্চুয়াল টেবিলের মতো কাজ করে, আর বাইরের SELECT সহজেই 
+     (base_price - discount_price) বিয়োগ করে final_price বের করতে পারে।
+
+   [PostgreSQL-এর বাধ্যতামূলক নিয়ম]:
+   - Syntax: SELECT ... FROM ( ...Sub Query... ) AS table_alias
+   - FROM-এর ভেতর Subquery লিখলে ব্র্যাকেট শেষে অবশ্যই একটি নাম (AS products_table) 
+     দিতে হবে, নাহলে PostgreSQL এরর দেবে।
+   - ভেতরে price::NUMERIC না দিলে text থেকে numeric বিয়োগ করতে গিয়ে এরর আসবে।
+*/
+
+SELECT 
+    product_name,
+    base_price,
+    discount_price,
+    base_price - discount_price AS final_price
+FROM (
+    SELECT
+        name AS product_name,
+        price::NUMERIC AS base_price,
+        CASE
+            WHEN price::NUMERIC > 200 THEN price::NUMERIC * 0.1
+            WHEN price::NUMERIC > 100 THEN price::NUMERIC * 0.05
+            ELSE 0
+        END AS discount_price
+    FROM products
+) AS products_table;
+
+
+
+
+
+
+
