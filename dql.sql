@@ -359,7 +359,7 @@ FROM (
       - invoices.id   (Primary Key)  <---> invoice_products.invoice_id (Foreign Key)
       - products.id   (Primary Key)  <---> invoice_products.product_id (Foreign Key)
 
-   ২. INNER JOIN কীভাবে কাজ করে? (তোর ভিডিওর Food & Electronics উদাহরণ):
+   ২. INNER JOIN কীভাবে কাজ করে? (Food & Electronics উদাহরণ সহ):
       - INNER JOIN মানে হলো দুই টেবিলের মধ্যে শুধুমাত্র **Common / Matching** ডেটাগুলো আনা।
       - ধরি, 'categories' টেবিলে ২টি ক্যাটাগরি আছে: (id=1: Food, id=2: Electronics)
       - আর 'products' টেবিলে শুধু ১টি প্রোডাক্ট আছে: ('Apple', যার category_id = 1)
