@@ -345,3 +345,129 @@ FROM (
 
 
 
+
+
+
+-- ============================================================================
+-- *** Topic: Details on INNER JOIN (দুই বা ততোধিক টেবিল জোড়া লাগানো) ***
+-- ============================================================================
+
+/*
+   ১. DB Diagram অনুযায়ী টেবিলগুলোর সম্পর্ক (Primary Key ও Foreign Key ব্রিজ):
+      - categories.id (Primary Key)  <---> products.category_id (Foreign Key)
+      - customers.id  (Primary Key)  <---> invoices.customer_id (Foreign Key)
+      - invoices.id   (Primary Key)  <---> invoice_products.invoice_id (Foreign Key)
+      - products.id   (Primary Key)  <---> invoice_products.product_id (Foreign Key)
+
+   ২. INNER JOIN কীভাবে কাজ করে? (তোর ভিডিওর Food & Electronics উদাহরণ):
+      - INNER JOIN মানে হলো দুই টেবিলের মধ্যে শুধুমাত্র **Common / Matching** ডেটাগুলো আনা।
+      - ধরি, 'categories' টেবিলে ২টি ক্যাটাগরি আছে: (id=1: Food, id=2: Electronics)
+      - আর 'products' টেবিলে শুধু ১টি প্রোডাক্ট আছে: ('Apple', যার category_id = 1)
+      - Electronics (id=2)-এর আন্ডারে কোনো প্রোডাক্ট নেই!
+
+      [টেবিল ২টির অবস্থা]:
+      categories টেবিল:                products টেবিল:
+      +----+-------------+            +-----+-------+-------------+
+      | id | name        |            | id  | name  | category_id |
+      +----+-------------+            +-----+-------+-------------+
+      | 1  | Food        | <---মিল---> | 101 | Apple | 1           |
+      | 2  | Electronics | (মিল নেই!) |     |       |             |
+      +----+-------------+            +-----+-------+-------------+
+
+      [INNER JOIN করার পর ফলাফল]:
+      +--------------+---------------+
+      | product_name | category_name |
+      +--------------+---------------+
+      | Apple        | Food          |  <-- শুধু কমন ম্যাচিং রো-টাই আসবে!
+      +--------------+---------------+
+      * কেন Electronics আসলো না? কারণ INNER JOIN দুই পাশেই মিল খুঁজবে। 
+        Electronics-এর কোনো প্রোডাক্ট না থাকায় সেটিকে বাদ (Drop) দিয়ে দেবে।
+*/
+
+
+-- ============================================================================
+-- *** ১. Basic INNER JOIN (সব কলাম একসাথে দেখা) ***
+-- ============================================================================
+-- ON products.category_id = categories.id -> এটিই হলো দুই টেবিল জোড়া লাগানোর শর্ত/ব্রিজ।
+-- [সমস্যা]: SELECT * দিলে দুই টেবিলের 'id' এবং 'name' কলাম ডুপ্লিকেট হয়ে পাশাপাশি চলে আসে।
+
+SELECT * FROM 
+products INNER JOIN categories
+ON products.category_id = categories.id;
+
+
+-- ============================================================================
+-- *** ২. Specific Columns & Column Alias (ডুপ্লিকেট কলাম নাম ঠিক করা) ***
+-- ============================================================================
+-- দুই টেবিলেই 'name' কলাম থাকায় (table_name.column_name) দিয়ে আলাদা করে চিনিয়ে দেওয়া হয়েছে 
+-- এবং AS দিয়ে সুন্দর নাম (product_name, category_name) দেওয়া হয়েছে।
+
+SELECT 
+    products.name AS product_name,
+    categories.name AS category_name
+FROM 
+products INNER JOIN categories
+ON products.category_id = categories.id;
+
+
+-- ============================================================================
+-- *** ৩. INNER JOIN With Table Alias (কোড ছোট ও ক্লিন করার প্রফেশনাল নিয়ম) ***
+-- ============================================================================
+-- বারবার বড় করে 'products' ও 'categories' না লিখে সংক্ষেপে (AS p) এবং (AS c) ধরা হয়েছে।
+-- এখন p.name, p.price, c.name লিখলেই ডাটাবেস বুঝে নেবে কোন টেবিলের কলাম।
+
+SELECT 
+    p.name AS product_name,
+    p.price AS product_price,
+    p.unit AS product_unit,
+    c.name AS category_name
+FROM 
+products AS p INNER JOIN categories AS c
+ON p.category_id = c.id;
+
+
+-- ============================================================================
+-- *** ৪. Example Using Customers with Invoices (কে কত টাকার বিল করেছে) ***
+-- ============================================================================
+-- invoices (i) টেবিলের customer_id-এর সাথে customers (c) টেবিলের id মিলিয়ে ডেটা আনা।
+-- [নোট]: তোর লাস্ট স্ক্রিনশটে আউটপুট 'Total 0' এসেছিল, কারণ invoices টেবিলে এখনো কোনো ডেটা 
+-- ইনসার্ট করা হয়নি (অর্থাৎ কোনো কমন ম্যাচিং রো পাওয়া যায়নি—এটিই INNER JOIN-এর প্রমাণ!)।
+
+-- ৪(ক). সব কলাম দেখা:
+SELECT * FROM 
+invoices AS i INNER JOIN customers AS c
+ON i.customer_id = c.id;
+
+-- ৪(খ). নির্দিষ্ট দরকারি কলাম দেখা:
+SELECT 
+    i.id AS invoice_id,
+    i.payable AS invoice_payment,
+    c.name AS customer_name
+FROM 
+invoices AS i INNER JOIN customers AS c
+ON i.customer_id = c.id;
+
+
+-- ============================================================================
+-- *** ৫. Bonus (স্লাইডের শেষ পয়েন্ট): Multi-Table INNER JOIN ***
+-- ============================================================================
+-- DB Diagram অনুযায়ী ৩টি টেবিল একসাথে জোড়া লাগানো (কোন কাস্টমার কোন প্রোডাক্ট কিনেছে):
+-- invoice_products (ip) -> যুক্ত হবে invoices (i) এবং products (p)-এর সাথে।
+
+SELECT 
+    i.id AS invoice_id,
+    c.name AS customer_name,
+    p.name AS product_name,
+    ip.qty AS quantity,
+    ip.sale_price
+FROM invoice_products AS ip
+INNER JOIN invoices AS i ON ip.invoice_id = i.id
+INNER JOIN products AS p ON ip.product_id = p.id
+INNER JOIN customers AS c ON i.customer_id = c.id;
+
+
+
+
+
+
+
