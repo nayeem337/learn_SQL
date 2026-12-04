@@ -519,3 +519,106 @@ INNER JOIN
 INNER JOIN
     users AS u
     ON p.user_id = u.id;
+
+
+
+
+
+
+    -- ============================================================================
+-- *** Topic: LEFT JOIN & Multi-Table LEFT JOIN ***
+-- ============================================================================
+
+/*
+   ১. LEFT JOIN কী এবং কীভাবে কাজ করে? (Venn Diagram লজিক):
+      - এখানে FROM-এর পরের টেবিলটি হলো Left Table (Table 1 -> categories), 
+        আর LEFT JOIN-এর পরের টেবিলটি হলো Right Table (Table 2 -> products)।
+      - নিয়ম: Left Table (categories)-এর **সব ডেটাই** আউটপুটে আসবে—সেগুলোর কোনো 
+        ম্যাচিং প্রোডাক্ট থাকুক বা না থাকুক!
+      - যদি Right Table (products)-এ কোনো ম্যাচিং ডেটা না পাওয়া যায়, তবে সেই ঘরগুলোতে 
+        এরর না দিয়ে **(NULL)** বসিয়ে দেবে।
+
+   ২. বাস্তব পার্থক্য (INNER JOIN বনাম LEFT JOIN):
+      - আগের INNER JOIN-এ মোট রো এসেছিল **30টি** (কারণ 'Food' ক্যাটাগরিতে কোনো প্রোডাক্ট ছিল না, 
+        তাই 'Food' বাদ পড়ে গিয়েছিল)।
+      - কিন্তু LEFT JOIN-এ মোট রো এসেছে **31টি**! কারণ Left Table হিসেবে 'categories'-এর সব 
+        ক্যাটাগরিই এসেছে, আর 'Food'-এর পাশে product_name হিসেবে **(NULL)** বসেছে।
+
+      [আউটপুট প্রিভিউ]:
+      +-----------------+-----------------+
+      | category_name   | product_name    |
+      +-----------------+-----------------+
+      | Home Appliances | Microwave       |  <-- মিল পাওয়া গেছে
+      | Home Appliances | Electric Kettle |  <-- মিল পাওয়া গেছে
+      | Food            | (NULL)          |  <-- মিল নেই, তবুও Left Table বলে এসেছে!
+      +-----------------+-----------------+
+*/
+
+
+-- ============================================================================
+-- *** ১. Basic LEFT JOIN (সব কলাম একসাথে দেখা) ***
+-- ============================================================================
+-- Table 1 (Left): categories | Table 2 (Right): products
+-- [সমস্যা]: SELECT * দিলে দুই টেবিলের সব কলাম চলে আসে এবং 'Food'-এর ডানপাশের সব কলাম (NULL) দেখায়।
+
+SELECT *
+FROM categories
+LEFT JOIN products
+ON categories.id = products.category_id;
+
+
+-- ============================================================================
+-- *** ২. Specific Columns & Alias দিয়ে ক্লিন আউটপুট দেখা ***
+-- ============================================================================
+-- শুধু দরকারি কলাম (category_name এবং product_name) বেছে নেওয়া হয়েছে।
+
+SELECT
+    categories.name AS category_name,
+    products.name AS product_name
+FROM categories
+LEFT JOIN products
+ON categories.id = products.category_id;
+
+
+-- ============================================================================
+-- *** ৩. LEFT JOIN With Table Alias (কোড ছোট ও প্রফেশনাল করা) ***
+-- ============================================================================
+-- categories-কে 'C' এবং products-কে 'P' ডাকনাম দিয়ে কুয়েরি ছোট করা হয়েছে।
+
+SELECT
+    C.name AS category_name,
+    P.name AS product_name
+FROM categories AS C
+LEFT JOIN products AS P
+ON C.id = P.category_id;
+
+
+-- ============================================================================
+-- *** ৪. Multi-Table LEFT JOIN (৩টি টেবিল একসাথে জোড়া লাগানো) ***
+-- ============================================================================
+-- এখানে মূল Left Table (Table 1) হলো categories (C), যার সাথে ২টি Right Table যুক্ত হয়েছে:
+--   ১) products (P) -> ব্রিজ: C.id = P.category_id (ক্যাটাগরির প্রোডাক্ট কী কী?)
+--   ২) users (U)    -> ব্রিজ: C.user_id = U.id    (ক্যাটাগরিটি কোন ইউজার তৈরি করেছে?)
+--
+-- [গুরুত্বপূর্ণ লজিক]: এখানে users টেবিলকে P.user_id দিয়ে না জুড়ে C.user_id দিয়ে জোড়া হয়েছে।
+-- তাই 'Food' ক্যাটাগরিতে কোনো প্রোডাক্ট না থাকলেও (product_name = NULL), ক্যাটাগরিটি যে 
+-- তৈরি করেছে তার নাম (user_firstname = Rabbil) ঠিকই দেখাবে!
+
+-- ৪(ক). ৩ টেবিলের সব কলাম দেখা:
+SELECT *
+FROM categories AS C
+LEFT JOIN products AS P
+    ON C.id = P.category_id
+LEFT JOIN users AS U
+    ON C.user_id = U.id;
+
+-- ৪(খ). নির্দিষ্ট দরকারি কলাম দেখা (Best Practice):
+SELECT
+    C.name AS category_name,
+    P.name AS product_name,
+    U.firstname AS user_firstname
+FROM categories AS C
+LEFT JOIN products AS P
+    ON C.id = P.category_id
+LEFT JOIN users AS U
+    ON C.user_id = U.id;
