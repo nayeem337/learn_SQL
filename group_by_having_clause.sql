@@ -167,3 +167,88 @@ SELECT city, SUM(amount) AS total
 FROM sales 
 GROUP BY city 
 HAVING SUM(amount) > 40000;
+
+
+
+-- ============================================================================
+-- *** Topic: Removing Duplicate Data Using DISTINCT ***
+-- ============================================================================
+
+/*
+   1. Basic Concept (DISTINCT kivabe kaj kore?):
+      - DISTINCT : Table-er duplicate value-gulo bad diye sudhu UNIQUE (non-duplicate) 
+                   value-gulo return kore.
+      - Syntax   : SELECT DISTINCT column_name FROM table_name;
+
+   2. DISTINCT vs GROUP BY (Kothay konta use korbe?):
+      - DISTINCT -> Sudhu unique list dorkar hole (kono SUM, COUNT hisab chara) 
+                    DISTINCT use kora sobcheye সহজ o fast.
+      - GROUP BY -> Unique group bananor pasapasi SUM(), COUNT(), AVG() hisab 
+                    lagle GROUP BY use korte hoy.
+
+   3. Multiple Column-e DISTINCT-er Rule (Very Important):
+      - SELECT DISTINCT col1, col2 likhle SQL alada-alada column unique kore na; 
+        borong (col1 + col2)-er ENTIRE COMBINATION unique kina ta check kore!
+*/
+
+
+-- ============================================================================
+-- *** Step 1: Without DISTINCT (Sob 10 ta row-i duplicate soho ashbe) ***
+-- ============================================================================
+
+/*
+   Query 1: Duplicate Data Check
+   - Kaj    : sales table-e mot 10 ta row ache, tai ekhane sob 10 ta row-i dekhabe 
+              (e.g. Rahim 4 bar, Dhaka 3 bar repeat hobe).
+*/
+SELECT customer_name FROM sales;
+SELECT category FROM sales;
+SELECT city FROM sales;
+
+
+-- ============================================================================
+-- *** Step 2: With DISTINCT on Single Column (Duplicate Remove Kora) ***
+-- ============================================================================
+
+/*
+   Query 2(a): Unique Customer List
+   - Kaj    : 10 ta row theke duplicate nam bad diye sudhu 3 jon unique customer dekhabe.
+   - Output : Rahim, Karim, Tanvir (Total 3 rows)
+*/
+SELECT DISTINCT customer_name FROM sales;
+
+
+/*
+   Query 2(b): Unique Category List
+   - Kaj    : 10 ta row theke duplicate category bad diye sudhu 4 ta unique category dekhabe.
+   - Output : Electronics, Furniture, Clothing, Groceries (Total 4 rows)
+*/
+SELECT DISTINCT category FROM sales;
+
+
+/*
+   Query 2(c): Unique City List
+   - Kaj    : 10 ta row theke duplicate city bad diye sudhu 7 ta unique city dekhabe.
+   - Output : Dhaka, Chattogram, Khulna, Rajshahi, Sylhet, Barishal, Rangpur (Total 7 rows)
+*/
+SELECT DISTINCT city FROM sales;
+
+
+-- ============================================================================
+-- *** Step 3: Multiple Columns (Without vs With DISTINCT) ***
+-- ============================================================================
+
+/*
+   Query 3: Combination Uniqueness Check
+   - Kaj    : Ekhane 3 ta column (customer_name + category + city) eksathe check hobe.
+   - Logic  : Jodi kono customer ek-i city theke ek-i category 2 bar kinto, tobe 1-ta 
+              bad jeto. Kintu amader sales table-e 10 ta combination-i alada 
+              (e.g. 'Rahim-Electronics-Dhaka' ar 'Rahim-Clothing-Dhaka' alada pair), 
+              tai DISTINCT deyar poreo 10 ta row-i ashbe!
+*/
+
+-- Without DISTINCT (10 rows):
+SELECT customer_name, category, city FROM sales;
+
+-- With DISTINCT (Check unique combination of all 3 columns -> 10 rows):
+SELECT DISTINCT customer_name, category, city FROM sales;
