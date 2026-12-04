@@ -183,6 +183,7 @@ INSERT INTO products (product_name, category, price, stock) VALUES
    - DESC : Boro theke choto (Highest price -> Lowest price).
 */
 SELECT * FROM products ORDER BY price ASC;
+
 SELECT * FROM products ORDER BY price DESC;
 
 
@@ -192,6 +193,7 @@ SELECT * FROM products ORDER BY price DESC;
    - DESC : Z to A ulto serial-e sajabe (Yoga Mat, Wireless Mouse...).
 */
 SELECT * FROM products ORDER BY product_name ASC;
+
 SELECT * FROM products ORDER BY product_name DESC;
 
 
