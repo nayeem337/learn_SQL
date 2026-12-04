@@ -805,6 +805,93 @@ RIGHT JOIN users AS U
 
 
 
+-- ============================================================================
+-- *** Topic: FULL OUTER JOIN (দুই টেবিলের সব ডেটাই একসাথে আনা) ***
+-- ============================================================================
+
+/*
+   ১. মূল ধারণা ও Venn Diagram লজিক:
+      - Venn Diagram-এ যেমন table1 এবং table2 দুটোই পুরোপুরি সবুজ রঙ করা, ঠিক তেমনই 
+        FULL OUTER JOIN-এ বাম এবং ডান—**উভয় টেবিলেরই সব রো (Rows)** আউটপুটে আসবে!
+      - সহজ সূত্র:  FULL OUTER JOIN  =  LEFT JOIN  +  RIGHT JOIN
+      - মিল না থাকলে কী হবে?
+        * বাম টেবিলের ডেটার সাথে ডান টেবিলে মিল না পেলে -> ডান পাশের ঘরে (NULL) বসবে।
+        * ডান টেবিলের ডেটার সাথে বাম টেবিলে মিল না পেলে -> বাম পাশের ঘরে (NULL) বসবে।
+
+   ২. এক নজরে ৪টি JOIN-এর চূড়ান্ত তুলনা (Master Cheat Sheet):
+      +-----------------+-----------------------------------------------------------+
+      | JOIN-এর নাম     | আউটপুটে কোন ডেটাগুলো আসবে?                                |
+      +-----------------+-----------------------------------------------------------+
+      | INNER JOIN      | শুধু দুই টেবিলের কমন (Matching) ডেটাগুলো                  |
+      | LEFT JOIN       | বাম টেবিলের সব + ডান টেবিলের শুধু ম্যাচিং (বাকি NULL)     |
+      | RIGHT JOIN      | ডান টেবিলের সব + বাম টেবিলের শুধু ম্যাচিং (বাকি NULL)     |
+      | FULL OUTER JOIN | বাম ও ডান—দুই টেবিলেরই সব ডেটা (ম্যাচ না থাকলে দুই পাশেই NULL) |
+      +-----------------+-----------------------------------------------------------+
+*/
 
 
-    
+-- ============================================================================
+-- *** ১. Basic FULL OUTER JOIN (categories এবং products) ***
+-- ============================================================================
+-- এখানে যা ঘটবে:
+--   ১) ম্যাচিং প্রোডাক্ট ও ক্যাটাগরিগুলো পাশাপাশি আসবে।
+--   ২) যে ক্যাটাগরির কোনো প্রোডাক্ট নেই (যেমন: Food), তার পাশে product_name = (NULL) আসবে।
+--   ৩) আবার এমন কোনো প্রোডাক্ট যদি থাকে যার category_id সেট করা নেই (NULL), সেটিও 
+--      বাদ পড়বে না—তার পাশে category_name = (NULL) হয়ে চলে আসবে!
+
+SELECT
+    categories.name AS category_name,
+    products.name AS product_name
+FROM categories
+FULL OUTER JOIN products
+    ON categories.id = products.category_id;
+
+
+-- ============================================================================
+-- *** ২. FULL OUTER JOIN With Table Alias (কোড ছোট ও ক্লিন রাখা) ***
+-- ============================================================================
+-- categories-কে 'C' এবং products-কে 'P' ডাকনাম দিয়ে উপরের কুয়েরিটাই শর্ট করা হয়েছে।
+
+SELECT
+    C.name AS category_name,
+    P.name AS product_name
+FROM categories AS C
+FULL OUTER JOIN products AS P
+    ON C.id = P.category_id;
+
+
+-- ============================================================================
+-- *** ৩. Multi-Table FULL OUTER JOIN (৩টি টেবিল একসাথে জোড়া লাগানো) ***
+-- ============================================================================
+-- এখানে categories (C), products (P), এবং users (U)—৩টি টেবিলের সব ডেটাই চলে আসবে:
+--   - প্রোডাক্টহীন ক্যাটাগরি ('Food') -> product_name হবে (NULL), কিন্তু ইউজার 'Rabbil' দেখাবে।
+--   - ক্যাটাগরিহীন প্রোডাক্ট থাকলে   -> category_name হবে (NULL)।
+--   - যে ১৯ জন ইউজার কোনো ক্যাটাগরি বানায়নি (Rahim, Sadia, Farhan) -> তাদের নামের পাশে 
+--     category_name এবং product_name দুটোই (NULL) দেখাবে।
+
+SELECT
+    C.name AS category_name,
+    P.name AS product_name,
+    U.firstname AS user_firstname
+FROM categories AS C
+FULL OUTER JOIN products AS P
+    ON C.id = P.category_id
+FULL OUTER JOIN users AS U
+    ON C.user_id = U.id;
+
+
+-- ============================================================================
+-- *** ৪. categories এবং users-এর মধ্যে FULL OUTER JOIN ***
+-- ============================================================================
+-- সব ক্যাটাগরি এবং ডাটাবেসের সব ২০ জন ইউজারই এক টেবিলে দেখাবে।
+-- [মজার বৈশিষ্ট্য]: LEFT বা RIGHT JOIN-এ টেবিলের জায়গা বদলালে রেজাল্ট বদলে যায়, 
+-- কিন্তু FULL OUTER JOIN-এ (categories FULL OUTER JOIN users) আর 
+-- (users FULL OUTER JOIN categories) হুবহু একই রো রিটার্ন করে!
+
+SELECT
+    U.firstname AS user_firstname,
+    C.name AS category_name
+FROM categories AS C
+FULL OUTER JOIN users AS U
+    ON C.user_id = U.id;
+
