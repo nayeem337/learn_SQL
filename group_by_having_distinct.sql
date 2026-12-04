@@ -202,7 +202,9 @@ HAVING SUM(amount) > 40000;
               (e.g. Rahim 4 bar, Dhaka 3 bar repeat hobe).
 */
 SELECT customer_name FROM sales;
+
 SELECT category FROM sales;
+
 SELECT city FROM sales;
 
 
@@ -248,7 +250,9 @@ SELECT DISTINCT city FROM sales;
 */
 
 -- Without DISTINCT (10 rows):
+
 SELECT customer_name, category, city FROM sales;
 
 -- With DISTINCT (Check unique combination of all 3 columns -> 10 rows):
+
 SELECT DISTINCT customer_name, category, city FROM sales;
