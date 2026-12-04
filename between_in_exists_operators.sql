@@ -97,6 +97,7 @@ SELECT * FROM products WHERE category NOT IN ('Electronics', 'Fashion');
    - Result    : Jehetu stock = 0 kono product nei, tai subquery 0 row (FALSE) return korbe. 
                  Fole outer query-teo kono data ashbe na (Total 0 rows).
 */
+
 SELECT * FROM products WHERE EXISTS (
     SELECT 1 FROM products WHERE stock = 0
 );
