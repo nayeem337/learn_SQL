@@ -895,3 +895,4 @@ FROM categories AS C
 FULL OUTER JOIN users AS U
     ON C.user_id = U.id;
 
+    
