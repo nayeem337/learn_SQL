@@ -690,3 +690,117 @@ FROM users AS U
 LEFT JOIN categories AS C
     ON U.id = C.user_id
 WHERE C.id IS NULL;
+
+
+
+
+
+
+
+
+
+
+
+-- ============================================================================
+-- *** Topic: RIGHT JOIN (LEFT JOIN-এর সাথে সম্পূর্ণ তুলনাসহ বিস্তারিত নোট) ***
+-- ============================================================================
+
+/*
+   ১. মূল ধারণা ও Venn Diagram লজিক:
+      - যেকোনো JOIN-এ FROM-এর পরের টেবিলটি হলো Left Table (table1), 
+        আর JOIN-এর পরের টেবিলটি হলো Right Table (table2)।
+      - RIGHT JOIN হলো LEFT JOIN-এর ঠিক উল্টো (Mirror Image)!
+      - LEFT JOIN-এ বাম পাশের টেবিলের (table1) সব ডেটা আসে, আর RIGHT JOIN-এ 
+        ডান পাশের টেবিলের (table2) **সব ডেটাই** আউটপুটে আসবে—ম্যাচ থাকুক বা না থাকুক!
+      - ডান পাশের টেবিলের কোনো রো-এর সাথে বাম পাশের টেবিলে মিল না পেলে, বাম পাশের 
+        কলামগুলোতে (NULL) বসিয়ে দেবে।
+
+   ২. এক নজরে LEFT JOIN বনাম RIGHT JOIN (Side-by-Side Comparison):
+      +-----------------------+-----------------------------+-----------------------------+
+      | তুলনার বিষয়            | LEFT JOIN                   | RIGHT JOIN                  |
+      +-----------------------+-----------------------------+-----------------------------+
+      | কোন টেবিল প্রাধান্য পায়? | বাম পাশের টেবিল (table1)     | ডান পাশের টেবিল (table2)     |
+      | কার সব রো আসবেই?      | table1-এর সব রো              | table2-এর সব রো              |
+      | মিল না থাকলে কী হয়?   | table2-এর ঘরে (NULL) বসে     | table1-এর ঘরে (NULL) বসে     |
+      | গোল্ডেন ফর্মুলা (ট্রিক)  | A LEFT JOIN B  ===  B RIGHT JOIN A (টেবিল অদলবদল করলে একই রেজাল্ট!) |
+      +-----------------------+-----------------------------+-----------------------------+
+*/
+
+
+-- ============================================================================
+-- *** ১. categories (Table 1) RIGHT JOIN products (Table 2) ***
+-- ============================================================================
+-- [LEFT JOIN-এর সাথে পার্থক্য দেখ]:
+-- - আগের লেসনে (categories LEFT JOIN products) করার সময় Left Table ছিল 'categories'। 
+--   তাই প্রোডাক্ট না থাকা সত্ত্বেও 'Food' ক্যাটাগরি এসেছিল (মোট রো হয়েছিল ৩১টি)।
+-- - কিন্তু এখানে RIGHT JOIN দেওয়ায় Right Table হলো 'products'! তাই 'products' টেবিলের 
+--   সব প্রোডাক্ট (৩০টি) আসবে, কিন্তু 'Food' ক্যাটাগরির কোনো প্রোডাক্ট না থাকায় 'Food' বাদ পড়ে যাবে!
+--   (মোট রো আসবে ৩০টি)।
+
+SELECT
+    categories.name AS category_name,
+    products.name AS product_name
+FROM categories
+RIGHT JOIN products
+    ON categories.id = products.category_id;
+
+
+-- ============================================================================
+-- *** ২. Table Alias ব্যবহার করে RIGHT JOIN (কোড ছোট ও ক্লিন রাখা) ***
+-- ============================================================================
+-- উপরের কুয়েরিটাই সংক্ষেপে (categories AS C) এবং (products AS P) দিয়ে লেখা হয়েছে।
+
+SELECT
+    C.name AS category_name,
+    P.name AS product_name
+FROM categories AS C
+RIGHT JOIN products AS P
+    ON C.id = P.category_id;
+
+
+-- ============================================================================
+-- *** ৩. Multi-Table RIGHT JOIN (৩টি টেবিল একসাথে জোড়া লাগানো) ***
+-- ============================================================================
+-- ধাপ ১: categories (C) RIGHT JOIN products (P) -> এখানে ৩০টি প্রোডাক্ট ও তাদের ক্যাটাগরি যুক্ত হলো।
+-- ধাপ ২: RIGHT JOIN users (U) ON C.user_id = U.id -> একদম শেষে ডান পাশে 'users' (U) থাকায় 
+--        ডাটাবেসের **সব ২০ জন ইউজারই** আউটপুটে চলে আসবে!
+-- [ফলাফল]: 'Rabbil' ছাড়া বাকি ১৯ জন ইউজার কোনো ক্যাটাগরি/প্রোডাক্ট বানায়নি, তাই তাদের নামের পাশে 
+--          category_name এবং product_name দুটোই (NULL) দেখাবে।
+
+SELECT
+    C.name AS category_name,
+    P.name AS product_name,
+    U.firstname AS user_firstname
+FROM categories AS C
+RIGHT JOIN products AS P
+    ON C.id = P.category_id
+RIGHT JOIN users AS U
+    ON C.user_id = U.id;
+
+
+-- ============================================================================
+-- *** ৪. Table Swap ট্রিক (users ও categories-এর পজিশন বদলে পার্থক্য দেখা) ***
+-- ============================================================================
+
+-- ৪(ক). users (Left) RIGHT JOIN categories (Right):
+-- এখানে ডান পাশে 'categories' থাকায় শুধু ক্যাটাগরিগুলোর ডেটাই আসবে। যেহেতু সব ক্যাটাগরি 
+-- 'Rabbil' তৈরি করেছে, তাই আউটপুটে শুধু Rabbil-কেই দেখাবে (বাকি ১৯ ইউজার বাদ পড়বে)।
+SELECT
+    U.firstname AS user_firstname,
+    C.name AS category_name
+FROM users AS U
+RIGHT JOIN categories AS C
+    ON U.id = C.user_id;
+
+
+-- ৪(খ). categories (Left) RIGHT JOIN users (Right):
+-- এবার টেবিল দুটির জায়গা বদলে 'users'-কে ডান পাশে রাখা হলো।
+-- ফলে সব ২০ জন ইউজারই আসবে, আর যারা ক্যাটাগরি বানায়নি (Rahim, Sadia, Farhan) তাদের 
+-- category_name-এর ঘরে (NULL) দেখাবে।
+-- [মজার বিষয়]: এই কুয়েরিটি আর আগের লেসনের (users LEFT JOIN categories) হুবহু একই রেজাল্ট দেয়!
+SELECT
+    U.firstname AS user_firstname,
+    C.name AS category_name
+FROM categories AS C
+RIGHT JOIN users AS U
+    ON C.user_id = U.id;
