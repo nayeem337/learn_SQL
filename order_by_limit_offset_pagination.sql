@@ -234,10 +234,15 @@ SELECT * FROM products ORDER BY price DESC LIMIT 5;
    - Kaj     : Prottek page-e 5 ta kore product dekhabe.
 */
 SELECT * FROM products LIMIT 5 OFFSET 0;   -- SKIP 0, TAKE 5  ---> Page 01 (id: 1 - 5)
+
 SELECT * FROM products LIMIT 5 OFFSET 5;   -- SKIP 5, TAKE 5  ---> Page 02 (id: 6 - 10)
+
 SELECT * FROM products LIMIT 5 OFFSET 10;  -- SKIP 10, TAKE 5 ---> Page 03 (id: 11 - 15)
+
 SELECT * FROM products LIMIT 5 OFFSET 15;  -- SKIP 15, TAKE 5 ---> Page 04 (id: 16 - 20)
+
 SELECT * FROM products LIMIT 5 OFFSET 20;  -- SKIP 20, TAKE 5 ---> Page 05 (id: 21 - 25)
+
 SELECT * FROM products LIMIT 5 OFFSET 25;  -- SKIP 25, TAKE 5 ---> Page 06 (id: 26 - 30)
 
 
@@ -249,6 +254,9 @@ SELECT * FROM products LIMIT 5 OFFSET 25;  -- SKIP 25, TAKE 5 ---> Page 06 (id: 
                deya uchit, jate page change korle row-er serial elomelo na hoy.
 */
 SELECT * FROM products LIMIT 10 OFFSET 0;  -- SKIP 0, TAKE 10  ---> Page 01 (id: 1 - 10)
+
 SELECT * FROM products LIMIT 10 OFFSET 10; -- SKIP 10, TAKE 10 ---> Page 02 (id: 11 - 20)
+
 SELECT * FROM products LIMIT 10 OFFSET 20; -- SKIP 20, TAKE 10 ---> Page 03 (id: 21 - 30)
+
 SELECT * FROM products LIMIT 10 OFFSET 30; -- SKIP 30, TAKE 10 ---> Page 04 (id: 31 - 40)
