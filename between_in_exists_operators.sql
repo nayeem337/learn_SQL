@@ -11,10 +11,12 @@
    2. Important Rules:
       - BETWEEN is Inclusive : (BETWEEN 100 AND 500) dile 100 ebong 500 duto value-i 
                                output-e count hobe (>= 100 AND <= 500).
-      - Why SELECT 1 in EXISTS : EXISTS sudhu row ache kina check kore, column-er value 
-                                 dekhe na; tai performance fast rakhte SELECT 1 lekha hoy.
-      - Database Note          : Ei query-gulo tomar 'dql_sql_practice' database-er 
-                                 existing 'products' table-ei sorasori run hobe.
+      - Why SELECT 1         : EXISTS-er vitore SELECT 1 lekhar mane 1-ti row khoja noy, 
+                               ba boolean TRUE-o noy. Eta sudhu ekta dummy constant. 
+                               Subquery joto row-i return koruk na keno, ontoto 1-ti row 
+                               (>= 1) paoa gele EXISTS = TRUE hoy; 0 row hole FALSE hoy.
+      - Database Note        : Ei query-gulo tomar 'dql_sql_practice' database-er 
+                               existing 'products' table-ei sorasori run hobe.
 */
 
 
@@ -26,6 +28,7 @@
    Query 1: Table-er sob product dekha
    - Kaj : Filter korar age table-er sob row check kore neya.
 */
+
 SELECT * FROM products;
 
 
@@ -36,8 +39,9 @@ SELECT * FROM products;
 /*
    Query 2(a): BETWEEN (100 theke 500 takar moddher sob product)
    - Logic  : price >= 100 AND price <= 500 er poriborte clean shortcut.
-   - Output : Jeসব product-er dam 100 theke 500-er moddhe (100 o 500 shoho) segulo ashbe.
+   - Output : Jesob product-er dam 100 theke 500-er moddhe (100 o 500 shoho) segulo ashbe.
 */
+
 SELECT * FROM products WHERE price BETWEEN 100 AND 500;
 
 
@@ -46,6 +50,7 @@ SELECT * FROM products WHERE price BETWEEN 100 AND 500;
    - Logic  : price < 100 OR price > 500.
    - Output : 100-er kom dami ebong 500-er beshi dami sob product dekhabe (100-500 bad jabe).
 */
+
 SELECT * FROM products WHERE price NOT BETWEEN 100 AND 500;
 
 
@@ -60,7 +65,9 @@ SELECT * FROM products WHERE price NOT BETWEEN 100 AND 500;
    - Output : Sudhu 15, 45, 25 damer product ebong 'Electronics' ba 'Fashion' category-r 
               product-gulo filter hoye ashbe.
 */
+
 SELECT * FROM products WHERE price IN (15, 45, 25);
+
 SELECT * FROM products WHERE category IN ('Electronics', 'Fashion');
 
 
@@ -70,7 +77,9 @@ SELECT * FROM products WHERE category IN ('Electronics', 'Fashion');
    - Output : 15, 45, 25 damer product bad diye baki sob; ebong 'Electronics' o 'Fashion' 
               category bad diye baki sob category-r product ashbe.
 */
+
 SELECT * FROM products WHERE price NOT IN (15, 45, 25);
+
 SELECT * FROM products WHERE category NOT IN ('Electronics', 'Fashion');
 
 
@@ -80,9 +89,13 @@ SELECT * FROM products WHERE category NOT IN ('Electronics', 'Fashion');
 
 /*
    Query 4(a): EXISTS when Subquery is FALSE (stock = 0)
-   - Logic  : Inner subquery check korbe table-e 'stock = 0' emon kono product ache kina.
-   - Result : Jehetu stock = 0 kono product nei, tai subquery 0 row (FALSE) return korbe. 
-              Fole outer query-teo kono data ashbe na (Total 0 rows).
+   - Logic     : Inner subquery check korbe table-e 'stock = 0' emon ontoto 1-ti product-o 
+                 ache kina.
+   - Important : EXISTS-er vitore SELECT 1 lekhar mane 1-ti row khoja noy. Subquery joto 
+                 row-i return koruk na keno, ontoto 1-ti row paoa gele EXISTS = TRUE hoye 
+                 jay. Ar kono row na paoa gele EXISTS = FALSE hoy.
+   - Result    : Jehetu stock = 0 kono product nei, tai subquery 0 row (FALSE) return korbe. 
+                 Fole outer query-teo kono data ashbe na (Total 0 rows).
 */
 SELECT * FROM products WHERE EXISTS (
     SELECT 1 FROM products WHERE stock = 0
@@ -97,6 +110,7 @@ SELECT * FROM products WHERE EXISTS (
               (Non-correlated subquery), EXISTS TRUE hole outer query-r SOB row 
               return kore dey.
 */
+
 SELECT * FROM products WHERE EXISTS (
     SELECT 1 FROM products WHERE stock > 100
 );
@@ -108,6 +122,7 @@ SELECT * FROM products WHERE EXISTS (
               Jehetu NOT EXISTS use kora hoyeche, tai (NOT FALSE = TRUE) hoye jabe!
    - Result : Condition TRUE howay products table-er sob row return korbe.
 */
+
 SELECT * FROM products WHERE NOT EXISTS (
     SELECT 1 FROM products WHERE stock = 0
 );
