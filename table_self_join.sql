@@ -66,7 +66,7 @@ CREATE TABLE categories (
 */
 
 INSERT INTO categories (name, parent_id) VALUES
--- Root Category 1 & its branches (id 1 to 6)
+
 ('Electronics', NULL),      -- id = 1 (Root)
 ('Mobile', 1),              -- id = 2 (Sub-category of Electronics)
 ('Android Phone', 2),       -- id = 3 (Child of Mobile)
@@ -74,7 +74,6 @@ INSERT INTO categories (name, parent_id) VALUES
 ('Laptop', 1),              -- id = 5 (Sub-category of Electronics)
 ('Gaming Laptop', 5),       -- id = 6 (Child of Laptop)
 
--- Root Category 2 & its branches (id 7 to 13)
 ('Fashion', NULL),          -- id = 7 (Root)
 ('Men', 7),                 -- id = 8 (Sub-category of Fashion)
 ('Shirt', 8),               -- id = 9 (Child of Men)
@@ -84,6 +83,7 @@ INSERT INTO categories (name, parent_id) VALUES
 ('Salwar Kameez', 11);      -- id = 13 (Child of Women)
 
 -- Verify inserted 13 rows:
+
 SELECT * FROM categories;
 
 
@@ -104,6 +104,7 @@ SELECT * FROM categories;
                    tai tara S table-e match korbe na. Baki 11 ta row match kore 'Total 11' 
                    parent-sub pair dekhabe!
 */
+
 SELECT
     R.name AS root_category,
     S.name AS sub_category
@@ -131,6 +132,7 @@ JOIN categories S
    - Pro Tip     : Jodi emon kono Sub-category-o dekhte chao jar niche kono Child nei, 
                    tobe 2nd JOIN-er jaygay 'LEFT JOIN categories C' use korlei hobe!
 */
+
 SELECT
     R.name AS root_category,
     S.name AS sub_category,
@@ -140,3 +142,5 @@ JOIN categories S
     ON R.id = S.parent_id
 JOIN categories C
     ON S.id = C.parent_id;
+
+    
